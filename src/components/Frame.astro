@@ -11,13 +11,14 @@ interface Props {
   inset?: boolean;
   class?: string;
 }
-const { variant = 'full', draw = 'scroll', tight = false, inset = false, class: cls = '' } = Astro.props;
+const { variant = 'full', draw = 'scroll', tight = false, inset = false, class: cls = '', ...rest } = Astro.props;
 const bars = variant === 'full' ? ['top', 'right', 'bottom', 'left'] : variant === 'l' ? ['bottom', 'left'] : ['bottom'];
 ---
 
 <div
   class:list={['frame', `frame--${variant}`, tight && 'frame--tight', inset && 'frame--inset', draw === 'none' && 'is-drawn', cls]}
   data-frame={draw}
+  {...rest}
 >
   <slot />
   {bars.map((b) => <span class={`frame__bar frame__bar--${b}`} aria-hidden="true" />)}

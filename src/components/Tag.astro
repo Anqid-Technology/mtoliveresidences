@@ -1,9 +1,9 @@
 ---
 import type { AvailabilityKind } from '../lib/data';
 interface Props { kind: AvailabilityKind; label: string; class?: string }
-const { kind, label, class: cls = '' } = Astro.props;
+const { kind, label, class: cls = '', ...rest } = Astro.props;
 ---
-<span class:list={['tag', `tag--${kind}`, cls]}>
+<span class:list={['tag', `tag--${kind}`, cls]} {...rest}>
   <span class="tag__dot" aria-hidden="true"></span>
   {label}
 </span>

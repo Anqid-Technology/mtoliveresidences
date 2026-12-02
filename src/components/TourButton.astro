@@ -10,13 +10,13 @@ interface Props {
   class?: string;
   event?: string;
 }
-const { label = 'Book a tour', unitType, unit, variant = 'primary', size = 'md', block = false, class: cls = '', event = 'tour_cta' } = Astro.props;
+const { label = 'Book a tour', unitType, unit, variant = 'primary', size = 'md', block = false, class: cls = '', event = 'tour_cta', ...rest } = Astro.props;
 const params = new URLSearchParams();
 if (unitType) params.set('type', unitType);
 if (unit) params.set('unit', unit);
 const href = `/tour${params.size ? `?${params}` : ''}`;
 ---
-<a href={href} class:list={['btn', `btn--${variant}`, size === 'sm' && 'btn--sm', block && 'btn--block', cls]} data-event={event}>
+<a href={href} class:list={['btn', `btn--${variant}`, size === 'sm' && 'btn--sm', block && 'btn--block', cls]} data-event={event} {...rest}>
   <span>{label}</span>
   <Arrow />
 </a>

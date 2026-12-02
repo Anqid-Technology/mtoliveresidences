@@ -1,10 +1,10 @@
 ---
 /** Headline split into lines that rise from a mask, 60ms stagger. Pass pre-split lines. */
 interface Props { lines: string[]; as?: string; class?: string; id?: string }
-const { lines, as = 'h2', class: cls = '', id } = Astro.props;
+const { lines, as = 'h2', class: cls = '', id, ...rest } = Astro.props;
 const Tag = as as 'h2';
 ---
-<Tag class:list={['lines', cls]} data-lines id={id}>
+<Tag class:list={['lines', cls]} data-lines id={id} {...rest}>
   {lines.map((line, i) => (
     <span class="line"><span style={`--i:${i}`}>{line}</span></span>
   ))}

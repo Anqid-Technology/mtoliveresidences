@@ -1,9 +1,9 @@
 ---
 /** Equal Housing Opportunity mark: house outline with an equals sign. */
 interface Props { class?: string }
-const { class: cls = '' } = Astro.props;
+const { class: cls = '', ...rest } = Astro.props;
 ---
-<svg class={cls} viewBox="0 0 64 64" role="img" aria-label="Equal Housing Opportunity" width="56" height="56">
+<svg class={cls} viewBox="0 0 64 64" role="img" aria-label="Equal Housing Opportunity" width="56" height="56" {...rest}>
   <path d="M32 6 4 30h8v26h40V30h8L32 6Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
   <rect x="20" y="31" width="24" height="5" fill="currentColor" />
   <rect x="20" y="41" width="24" height="5" fill="currentColor" />
