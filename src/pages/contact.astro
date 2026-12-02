@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import Frame from '../components/Frame.astro';
+import SplitLines from '../components/SplitLines.astro';
+import Arrow from '../components/Arrow.astro';
+import { site, unitTypes, MONTHS_LONG, isPlaceholder } from '../lib/data';
+
+const now = new Date();
+const months = Array.from({ length: 12 }, (_, i) => {
+  const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+  return { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}` };
+});
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.formatted)}`;
+---
+
+<Base title="Contact and apply" description={`Contact the leasing office at ${site.name}, ${site.address.formatted}. Send an inquiry, book a tour or apply.`}>
+  <section class="section--tight" data-chapter="Contact">
+    <div class="container grid-12 contact-grid">
+      <div class="contact-copy" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">Contact</p>
+        <SplitLines as="h1" class="h1" lines={['Ask us', 'anything.']} />
+        <p class="lead muted rise" style="--i:1">We reply within <span class:list={[isPlaceholder(site.leasing.responsePromise) && 'ph']}>{site.leasing.responsePromise}</span>, <span class:list={[isPlaceholder(site.leasing.hours) && 'ph']}>{site.leasing.hours}</span>.</p>
+
+        <dl class="contact-details rise" style="--i:2">
+          <div><dt>Leasing office</dt><dd><a href={mapsUrl} rel="noopener" target="_blank">{site.address.street}<br />{site.address.city}, {site.address.region} {site.address.zip}</a></dd></div>
+          <div><dt>Phone</dt><dd>{site.leasing.phone ? <a href={`tel:${site.leasing.phone}`} data-event="phone_click">{site.leasing.phoneDisplay}</a> : <span class="ph">{site.leasing.phoneDisplay}</span>}</dd></div>
+          <div><dt>Email</dt><dd>{site.leasing.email ? <a href={`mailto:${site.leasing.email}`} data-event="email_click">{site.leasing.emailDisplay}</a> : <span class="ph">{site.leasing.emailDisplay}</span>}</dd></div>
+          <div><dt>Hours</dt><dd><span class:list={[isPlaceholder(site.leasing.hours) && 'ph']}>{site.leasing.hours}</span></dd></div>
+          <div><dt>Contact</dt><dd><span class:list={[isPlaceholder(site.leasing.contactName) && 'ph']}>{site.leasing.contactName}</span></dd></div>
+        </dl>
+
+        <div class="contact-apply rise" style="--i:3">
+          <p class="eyebrow">Ready to apply?</p>
+          {site.leasing.applyUrl ? (
+            <a href={site.leasing.applyUrl} class="btn btn--secondary" rel="noopener" target="_blank" data-event="apply_click"><span>Apply online</span><Arrow /></a>
+          ) : (
+            <p class="small muted">Online application: <span class="ph">{site.leasing.applyNote}</span></p>
+          )}
+          <p class="small muted">Application fee <span class:list={[isPlaceholder(site.leasing.applicationFee) && 'ph']}>{site.leasing.applicationFee}</span>. Security deposit {site.leasing.deposit}. The rent control status disclosure is provided with the application. Applications and payments are handled in the secure portal, never on this site.</p>
+        </div>
+      </div>
+
+      <div class="contact-form-wrap">
+        <Frame variant="l" draw="none">
+          <form name="inquiry" method="POST" action="/thank-you?type=inquiry" data-netlify="true" netlify-honeypot="bot-field" class="contact-form" data-lead data-lead-form data-redirect="/thank-you?type=inquiry" novalidate>
+            <input type="hidden" name="form-name" value="inquiry" />
+            <input type="hidden" name="subject" value="Inquiry from the website" />
+            <p class="visually-hidden" aria-hidden="true"><label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+            <input type="hidden" name="source_page" value="/contact" />
+            <input type="hidden" name="utm_source" /><input type="hidden" name="utm_medium" /><input type="hidden" name="utm_campaign" /><input type="hidden" name="utm_term" /><input type="hidden" name="utm_content" />
+
+            <h2 class="h3 contact-form__title" data-form-title>Send an inquiry</h2>
+            <div class="contact-fields">
+              <div class="field">
+                <label class="field__label" for="c-name">Name</label>
+                <input id="c-name" name="name" class="input" type="text" required autocomplete="name" aria-describedby="c-name-error" />
+                <p id="c-name-error" class="field__error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-email">Email</label>
+                <input id="c-email" name="email" class="input" type="email" required autocomplete="email" inputmode="email" aria-describedby="c-email-error" />
+                <p id="c-email-error" class="field__error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-phone">Phone <span class="muted">(optional)</span></label>
+                <input id="c-phone" name="phone" class="input" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="c-phone-error" />
+                <p id="c-phone-error" class="field__error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-type">Residence of interest</label>
+                <select id="c-type" name="unit_type" class="select" data-prefill="type">
+                  <option value="">Not sure yet</option>
+                  {unitTypes.map((t) => <option value={t.slug}>{t.name}</option>)}
+                </select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-move">Desired move-in month</label>
+                <select id="c-move" name="move_in" class="select" aria-describedby="c-move-error">
+                  <option value="">Choose a month</option>
+                  {months.map((m) => <option value={m.value}>{m.label}</option>)}
+                  <option value="flexible">Flexible</option>
+                </select>
+                <p id="c-move-error" class="field__error" aria-live="polite"></p>
+              </div>
+              <div class="field field--full">
+                <label class="field__label" for="c-msg">Message <span class="muted">(optional)</span></label>
+                <textarea id="c-msg" name="message" class="textarea" rows="4" data-prefill="message"></textarea>
+              </div>
+            </div>
+            <div class="contact-submit">
+              <button type="submit" class="btn btn--primary"><span>Send inquiry</span><Arrow /></button>
+              <p class="field__error" data-form-status role="alert"></p>
+              <p class="small muted">Or <a href="/tour">book a tour</a> and skip the back-and-forth. <a href="/privacy">Privacy</a></p>
+            </div>
+          </form>
+        </Frame>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script src="../scripts/lead-form.ts"></script>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const params = new URLSearchParams(location.search);
+    const type = params.get('type');
+    const unit = params.get('unit');
+    const typeSel = document.querySelector<HTMLSelectElement>('[data-prefill="type"]');
+    if (type && typeSel && [...typeSel.options].some((o) => o.value === type)) typeSel.value = type;
+    if (params.get('waitlist') === '1') {
+      const title = document.querySelector<HTMLElement>('[data-form-title]');
+      const msg = document.querySelector<HTMLTextAreaElement>('[data-prefill="message"]');
+      if (title) title.textContent = unit ? `Join the waitlist for unit ${unit}` : 'Join the waitlist';
+      if (msg && !msg.value) msg.value = unit ? `Please add me to the waitlist for unit ${unit}.` : 'Please add me to the waitlist.';
+    }
+  });
+</script>
+
+<style>
+  .contact-grid { align-items: start; }
+  .contact-copy { grid-column: 1 / -1; display: grid; gap: 1.5rem; align-content: start; }
+  .contact-copy p { margin: 0; }
+  .contact-form-wrap { grid-column: 1 / -1; margin: calc(var(--frame-offset) + 1.5rem) var(--frame-offset) var(--frame-offset); }
+  @media (min-width: 960px) {
+    .contact-copy { grid-column: 1 / span 5; }
+    .contact-form-wrap { grid-column: 7 / span 6; margin-top: var(--frame-offset); }
+  }
+  .contact-details { display: grid; gap: 1rem; margin: 0.5rem 0 0; padding-top: 1.5rem; border-top: 2px solid var(--rule); }
+  .contact-details div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; }
+  .contact-details dt { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); padding-top: 0.2em; }
+  .contact-details dd { margin: 0; }
+  .contact-details a { text-decoration: none; }
+  .contact-details a:hover { text-decoration: underline; }
+  .contact-apply { display: grid; gap: 0.75rem; justify-items: start; padding-top: 1.5rem; border-top: 2px solid var(--rule); }
+  .contact-form { display: grid; gap: 2rem; padding: 1.5rem 0 0 1.5rem; }
+  .contact-form__title { margin: 0; }
+  .contact-fields { display: grid; gap: 1.25rem; }
+  @media (min-width: 640px) { .contact-fields { grid-template-columns: 1fr 1fr; } .field--full { grid-column: 1 / -1; } }
+  .contact-submit { display: grid; gap: 1rem; justify-items: start; }
+  .contact-submit p { margin: 0; }
+</style>

@@ -1,0 +1,41 @@
+{
+  "_readme": "Neighborhood places shown on /neighborhood and the home teaser. Names and addresses are from public listings; walk and drive minutes are [PLACEHOLDER] until measured from 1001 17th St NE. verified:false means the leasing team should confirm the place is open and the address is right. Coordinates are approximate.",
+  "categories": [
+    { "id": "food", "label": "Food and coffee" },
+    { "id": "groceries", "label": "Groceries" },
+    { "id": "parks", "label": "Parks" },
+    { "id": "transit", "label": "Transit" },
+    { "id": "fitness", "label": "Fitness" },
+    { "id": "errands", "label": "Everyday errands" }
+  ],
+  "places": [
+    { "name": "ALDI", "category": "groceries", "address": "901 17th St NE", "walk": "[X]", "lat": 38.9041, "lng": -76.9797, "verified": true, "featured": true },
+    { "name": "Hechinger Mall", "category": "errands", "address": "1518 Benning Rd NE", "walk": "[X]", "lat": 38.9026, "lng": -76.9820, "verified": true, "featured": false },
+    { "name": "DC Streetcar, H St / Benning Rd", "category": "transit", "address": "Benning Rd NE at 15th St NE", "walk": "[X]", "lat": 38.9000, "lng": -76.9830, "verified": false, "featured": true },
+    { "name": "NoMa-Gallaudet U Metro (Red Line)", "category": "transit", "address": "200 Florida Ave NE", "walk": "[X]", "lat": 38.9071, "lng": -77.0030, "verified": true, "featured": true },
+    { "name": "Union Station", "category": "transit", "address": "50 Massachusetts Ave NE", "drive": "[X]", "lat": 38.8973, "lng": -77.0063, "verified": true, "featured": false },
+    { "name": "Whole Foods Market, H Street", "category": "groceries", "address": "600 H St NE", "walk": "[X]", "lat": 38.9002, "lng": -76.9975, "verified": true, "featured": true },
+    { "name": "Union Market", "category": "food", "address": "1309 5th St NE", "walk": "[X]", "lat": 38.9088, "lng": -76.9990, "verified": true, "featured": true },
+    { "name": "Atlas Performing Arts Center", "category": "food", "address": "1333 H St NE", "walk": "[X]", "lat": 38.9001, "lng": -76.9870, "verified": true, "featured": false },
+    { "name": "Gallaudet University", "category": "parks", "address": "800 Florida Ave NE", "walk": "[X]", "lat": 38.9076, "lng": -76.9930, "verified": true, "featured": false },
+    { "name": "Trinidad Recreation Center", "category": "fitness", "address": "1310 Childress St NE", "walk": "[X]", "lat": 38.9063, "lng": -76.9850, "verified": false, "featured": true },
+    { "name": "Langston Golf Course", "category": "parks", "address": "2600 Benning Rd NE", "walk": "[X]", "lat": 38.8990, "lng": -76.9700, "verified": true, "featured": false },
+    { "name": "Kingman and Heritage Islands Park", "category": "parks", "address": "575 Oklahoma Ave NE", "walk": "[X]", "lat": 38.8960, "lng": -76.9700, "verified": true, "featured": false },
+    { "name": "U.S. National Arboretum", "category": "parks", "address": "3501 New York Ave NE", "drive": "[X]", "lat": 38.9120, "lng": -76.9700, "verified": true, "featured": false }
+  ],
+  "commute": [
+    { "to": "Union Station", "metro": "[X]", "bike": "[X]", "drive": "[X]" },
+    { "to": "Capitol Hill", "metro": "[X]", "bike": "[X]", "drive": "[X]" },
+    { "to": "Downtown (Metro Center)", "metro": "[X]", "bike": "[X]", "drive": "[X]" },
+    { "to": "NoMa", "metro": "[X]", "bike": "[X]", "drive": "[X]" },
+    { "to": "Navy Yard", "metro": "[X]", "bike": "[X]", "drive": "[X]" }
+  ],
+  "transit": {
+    "metro": { "station": "NoMa-Gallaudet U", "line": "Red", "walk": "[X]", "verified": false },
+    "streetcar": { "line": "DC Streetcar, H Street / Benning Road", "stop": "[nearest stop]", "verified": false },
+    "bus": { "routes": "[PLACEHOLDER Metrobus routes]", "verified": false },
+    "bikeshare": { "dock": "[PLACEHOLDER nearest Capital Bikeshare dock]", "verified": false },
+    "walkScore": null,
+    "transitScore": null
+  }
+}

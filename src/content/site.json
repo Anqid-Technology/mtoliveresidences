@@ -1,0 +1,65 @@
+{
+  "_readme": "Site-wide facts. Anything containing [PLACEHOLDER], [X] or confirmed:false must be replaced before launch. Nothing on the site is hardcoded; edit here and redeploy.",
+  "name": "Mt Olive Residences",
+  "shortName": "Mt Olive",
+  "tagline": "Life, framed.",
+  "description": "31 modern residences in Trinidad, Washington, DC. Studios to two-bedroom penthouses, leasing now.",
+  "address": {
+    "street": "1001 17th St NE",
+    "city": "Washington",
+    "region": "DC",
+    "zip": "20002",
+    "formatted": "1001 17th St NE, Washington, DC 20002",
+    "lat": 38.9054,
+    "lng": -76.9797,
+    "coordinatesNote": "Approximate, geocoded from the street address. Confirm before relying on the map pin."
+  },
+  "neighborhood": {
+    "name": "Trinidad",
+    "confirmed": false,
+    "note": "DC public records list the parcel in Trinidad (Ward 5). Confirm the name the leasing team wants to market under, e.g. Trinidad or H Street NE."
+  },
+  "metro": {
+    "station": "NoMa-Gallaudet U",
+    "line": "Red",
+    "walkMinutes": "[X]",
+    "confirmed": false,
+    "note": "Nearest Metrorail station per public sources; walk time not yet measured. DC Streetcar runs on H St NE / Benning Rd NE nearby."
+  },
+  "leasing": {
+    "contactName": "[PLACEHOLDER leasing contact]",
+    "phone": null,
+    "phoneDisplay": "[PLACEHOLDER phone]",
+    "email": null,
+    "emailDisplay": "[PLACEHOLDER leasing email]",
+    "hours": "[PLACEHOLDER hours]",
+    "tourHours": "[days and hours]",
+    "responsePromise": "[1 business hour]",
+    "applyUrl": null,
+    "applyNote": "[PLACEHOLDER application portal link]",
+    "applicationFee": "[PLACEHOLDER]",
+    "deposit": "up to one month of rent"
+  },
+  "legal": {
+    "licenseNumber": "[PLACEHOLDER DC Basic Business License number]",
+    "rentControlStatus": "[PLACEHOLDER: exemption filing with DHCD Rental Accommodations Division]",
+    "inclusionaryZoning": "[PLACEHOLDER: confirm whether any units are IZ units]",
+    "accessibilityResponseDays": 2
+  },
+  "amenities": [],
+  "amenitiesNote": "[PLACEHOLDER] Only confirmed amenities are shown. Add items like { \"icon\": \"elevator\", \"label\": \"Elevator to all floors\" } once verified.",
+  "building": {
+    "floors": 5,
+    "penthouseFloor": 5,
+    "yearBuilt": "[PLACEHOLDER]",
+    "architect": null,
+    "exterior": "Light gray fiber-cement panels, charcoal brick, orange window surrounds, black window frames, balconies with wood soffits."
+  },
+  "social": {
+    "instagram": null,
+    "facebook": null
+  },
+  "pricingDisclaimer": "Pricing and availability change daily and are not guaranteed until a lease is signed.",
+  "equalHousingStatement": "Mt Olive Residences is committed to equal housing opportunity. We do not discriminate on the basis of any trait protected by the federal Fair Housing Act or the DC Human Rights Act, including race, color, religion, national origin, sex, age, marital status, personal appearance, sexual orientation, gender identity or expression, familial status, family responsibilities, disability, matriculation, political affiliation, source of income, place of residence or business, and status as a victim of an intrafamily offense. Housing vouchers are welcome.",
+  "equalHousingNote": "[Attorney to confirm the current protected-trait list with the DC Office of Human Rights.]"
+}

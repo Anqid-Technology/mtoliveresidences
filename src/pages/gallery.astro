@@ -1,0 +1,203 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SplitLines from '../components/SplitLines.astro';
+import TourButton from '../components/TourButton.astro';
+import { galleryPhotos, type PhotoCategory } from '../lib/photos';
+import { site } from '../lib/data';
+
+const categories: { id: PhotoCategory | 'all'; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'exterior', label: 'Exterior' },
+  { id: 'interiors', label: 'Interiors' },
+  { id: 'views', label: 'Views' },
+  { id: 'details', label: 'Details' },
+];
+const present = new Set(galleryPhotos.map((p) => p.category));
+const chips = categories.filter((c) => c.id === 'all' || present.has(c.id as PhotoCategory));
+
+const items = await Promise.all(
+  galleryPhotos.map(async (p) => {
+    const thumb = await getImage({ src: p.src, widths: [400, 560, 800], format: 'webp', quality: 72 });
+    const full = await getImage({ src: p.src, width: Math.min(p.src.width, 1600), format: 'webp', quality: 80 });
+    return { ...p, thumb, full, w: p.src.width, h: p.src.height };
+  }),
+);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: Astro.site?.toString() },
+      { '@type': 'ListItem', position: 2, name: 'Gallery', item: new URL('/gallery', Astro.site).toString() },
+    ],
+  },
+];
+---
+
+<Base title="Gallery" description={`Photographs of ${site.name}: the orange-framed facade, virtually staged interiors and views from the residences.`} jsonLd={jsonLd}>
+  {items[0] && <link slot="head" rel="preload" as="image" imagesrcset={items[0].thumb.srcSet.attribute} imagesizes="(min-width: 960px) 30vw, (min-width: 640px) 45vw, 100vw" fetchpriority="high" />}
+  <section class="section--tight" data-chapter="Gallery">
+    <div class="container">
+      <div class="gal-head" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">Gallery</p>
+        <SplitLines as="h1" class="h1" lines={['Every view, framed.']} />
+        <p class="muted rise" style="--i:1">Interior photographs are virtually staged. Captions say so where it applies.</p>
+      </div>
+
+      <div class="gal-filters" role="group" aria-label="Filter photos">
+        {chips.map((c) => (
+          <button type="button" class="chip" data-filter={c.id} aria-pressed={c.id === 'all'}>{c.label}</button>
+        ))}
+      </div>
+
+      <ul class="gal-grid" data-gallery>
+        {items.map((p, i) => (
+          <li class="gal-item" data-category={p.category}>
+            <button type="button" class="gal-item__btn" data-lightbox-open={i} aria-label={`Open photo: ${p.alt}`}>
+              <img src={p.thumb.src} srcset={p.thumb.srcSet.attribute} sizes="(min-width: 960px) 30vw, (min-width: 640px) 45vw, 100vw" alt={p.alt} width={p.w} height={p.h} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+            </button>
+            <p class="gal-item__caption">{p.caption}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="gal-empty muted" hidden data-gallery-empty>No photos in this category yet.</p>
+    </div>
+  </section>
+
+  <section class="section--tight mood-panel">
+    <div class="container gal-cta">
+      <p class="lead">Photos only go so far. Stand in the light yourself.</p>
+      <TourButton />
+    </div>
+  </section>
+
+  <dialog class="lightbox mood-ink" data-lightbox aria-label="Photo viewer">
+    <div class="lightbox__inner">
+      <button type="button" class="lightbox__close" data-lightbox-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" /></svg>
+      </button>
+      <figure class="lightbox__figure">
+        <img class="lightbox__img" src="" alt="" data-lightbox-img />
+        <figcaption class="lightbox__caption">
+          <span class="mono lightbox__count" data-lightbox-count></span>
+          <span data-lightbox-caption></span>
+        </figcaption>
+      </figure>
+      <button type="button" class="lightbox__nav lightbox__nav--prev" data-lightbox-prev aria-label="Previous photo">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 12H5M12 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" /></svg>
+      </button>
+      <button type="button" class="lightbox__nav lightbox__nav--next" data-lightbox-next aria-label="Next photo">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" /></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <script type="application/json" data-lightbox-data set:html={JSON.stringify(items.map((p) => ({ src: p.full.src, alt: p.alt, caption: p.caption ?? '', category: p.category })))} />
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const dataEl = document.querySelector('[data-lightbox-data]');
+    const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+    if (!dataEl || !dialog) return;
+    const all: { src: string; alt: string; caption: string; category: string }[] = JSON.parse(dataEl.textContent || '[]');
+    const img = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
+    const cap = dialog.querySelector<HTMLElement>('[data-lightbox-caption]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-lightbox-count]')!;
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.gal-item'));
+    let filter = 'all';
+    let current = 0;
+    let opener: HTMLElement | null = null;
+
+    const visibleIndexes = () => all.map((p, i) => (filter === 'all' || p.category === filter ? i : -1)).filter((i) => i >= 0);
+
+    const show = (i: number) => {
+      const p = all[i];
+      if (!p) return;
+      current = i;
+      img.src = p.src;
+      img.alt = p.alt;
+      cap.textContent = p.caption;
+      const vis = visibleIndexes();
+      count.textContent = `${vis.indexOf(i) + 1} / ${vis.length}`;
+    };
+    const step = (dir: number) => {
+      const vis = visibleIndexes();
+      const pos = vis.indexOf(current);
+      show(vis[(pos + dir + vis.length) % vis.length]);
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        opener = btn;
+        show(Number(btn.dataset.lightboxOpen));
+        dialog.showModal();
+        dialog.querySelector<HTMLElement>('[data-lightbox-close]')?.focus();
+      });
+    });
+    dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-lightbox-prev]')?.addEventListener('click', () => step(-1));
+    dialog.querySelector('[data-lightbox-next]')?.addEventListener('click', () => step(1));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => { img.src = ''; opener?.focus(); });
+
+    // Filters
+    const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const empty = document.querySelector<HTMLElement>('[data-gallery-empty]');
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        filter = chip.dataset.filter ?? 'all';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        let shown = 0;
+        items.forEach((item) => {
+          const on = filter === 'all' || item.dataset.category === filter;
+          item.hidden = !on;
+          if (on) shown++;
+        });
+        if (empty) empty.hidden = shown > 0;
+      });
+    });
+  });
+</script>
+
+<style>
+  .gal-head { display: grid; gap: 1rem; margin-bottom: 2rem; }
+  .gal-head p { margin: 0; }
+  .gal-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+  .gal-grid { list-style: none; margin: 0; padding: 0; columns: 1; column-gap: var(--gutter); }
+  @media (min-width: 640px) { .gal-grid { columns: 2; } }
+  @media (min-width: 960px) { .gal-grid { columns: 3; } }
+  .gal-item { break-inside: avoid; margin-bottom: var(--gutter); }
+  .gal-item__btn { display: block; width: 100%; padding: 0; background: var(--color-panel); border-left: 0 solid var(--color-orange); transition: border-width var(--dur-fast) var(--ease-out); }
+  .gal-item__btn:hover, .gal-item__btn:focus-visible { border-left-width: var(--frame-stroke); }
+  .gal-item__btn img { width: 100%; height: auto; display: block; }
+  .gal-item__caption { margin: 0.6rem 0 0; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); }
+  .gal-item__caption:empty { display: none; }
+  .gal-empty { padding: 2rem 0; }
+  .gal-cta { display: grid; gap: 1.5rem; justify-items: start; }
+  .gal-cta p { margin: 0; }
+  @media (min-width: 960px) { .gal-cta { grid-template-columns: 1fr auto; align-items: center; } }
+
+  .lightbox { border: 0; padding: 0; width: 100vw; height: 100svh; max-width: none; max-height: none; background: transparent; }
+  .lightbox::backdrop { background: rgba(22, 20, 20, 0.96); }
+  .lightbox[open] { display: block; }
+  .lightbox__inner { position: relative; width: 100%; height: 100%; display: grid; place-items: center; padding: 64px 16px 72px; }
+  @media (min-width: 960px) { .lightbox__inner { padding: 72px 96px; } }
+  .lightbox__figure { margin: 0; display: grid; gap: 0.75rem; justify-items: center; max-width: 100%; max-height: 100%; }
+  .lightbox__img { max-width: 100%; max-height: calc(100svh - 170px); width: auto; height: auto; border: var(--frame-stroke) solid var(--color-orange); }
+  .lightbox__caption { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-paper); display: flex; gap: 1rem; }
+  .lightbox__count { color: var(--color-orange-glow); }
+  .lightbox__close, .lightbox__nav { position: absolute; width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; color: var(--color-paper); border: 2px solid rgba(247, 246, 243, 0.35); background: rgba(22, 20, 20, 0.6); }
+  .lightbox__close:hover, .lightbox__nav:hover { border-color: var(--color-orange-glow); color: var(--color-orange-glow); }
+  .lightbox__close { top: 16px; right: 16px; }
+  .lightbox__nav { top: 50%; transform: translateY(-50%); }
+  .lightbox__nav--prev { left: 12px; }
+  .lightbox__nav--next { right: 12px; }
+  @media (max-width: 959px) { .lightbox__nav { top: auto; bottom: 16px; transform: none; } .lightbox__nav--prev { left: 16px; } .lightbox__nav--next { right: 16px; } }
+</style>

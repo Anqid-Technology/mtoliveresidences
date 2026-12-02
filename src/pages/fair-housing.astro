@@ -1,0 +1,38 @@
+---
+import Legal from '../layouts/Legal.astro';
+import EhoLogo from '../components/EhoLogo.astro';
+import { site } from '../lib/data';
+---
+<Legal title="Fair housing" heading="Fair housing" description="Mt Olive Residences equal housing opportunity statement, reasonable accommodation requests and DC licensing information.">
+  <p class="eho-row"><EhoLogo class="eho-row__logo" /></p>
+  <p>{site.equalHousingStatement}</p>
+  <p class="small muted"><span class="ph">{site.equalHousingNote}</span></p>
+
+  <h2>Reasonable accommodations and modifications</h2>
+  <p>If you have a disability and need a change to a rule, policy, practice or service, or a physical change to a residence or common area, to use and enjoy your home, you may request a reasonable accommodation or modification at any time, before or after you apply. Requests can be made by phone, by email, in writing or in person, and you do not need to use a specific form. We respond to every request promptly and in writing.</p>
+  <ul>
+    <li>Phone: {site.leasing.phone ? <a href={`tel:${site.leasing.phone}`}>{site.leasing.phoneDisplay}</a> : <span class="ph">{site.leasing.phoneDisplay}</span>}</li>
+    <li>Email: {site.leasing.email ? <a href={`mailto:${site.leasing.email}`}>{site.leasing.emailDisplay}</a> : <span class="ph">{site.leasing.emailDisplay}</span>}</li>
+    <li>Mail: {site.name}, {site.address.formatted}</li>
+  </ul>
+  <p>Assistance animals are not pets and are welcome regardless of the pet policy.</p>
+
+  <h2>Housing vouchers and source of income</h2>
+  <p>Source of income, including Housing Choice Vouchers and other housing subsidies, is a protected trait under the DC Human Rights Act. Applicants who use a voucher are evaluated under the rules that apply to voucher holders. Our written screening policy is available on request and is provided with every application.</p>
+
+  <h2>Screening and applications</h2>
+  <p>We do not ask about criminal history on any form on this site. Under the DC Fair Criminal Record Screening for Housing Act, any such screening happens only after a conditional offer and under our written policy. The application fee is <span class="ph">{site.leasing.applicationFee}</span> and the security deposit is {site.leasing.deposit}.</p>
+
+  <h2>Licensing and rent control status</h2>
+  <ul>
+    <li>DC Basic Business License (rental housing): <span class="ph">{site.legal.licenseNumber}</span></li>
+    <li>Rent control status: <span class="ph">{site.legal.rentControlStatus}</span>. The required disclosure of rent control status is provided with the application.</li>
+    <li>Inclusionary Zoning: <span class="ph">{site.legal.inclusionaryZoning}</span>. Any Inclusionary Zoning units are marketed through the DC Department of Housing and Community Development, not through this site.</li>
+  </ul>
+
+  <h2>How to file a complaint</h2>
+  <p>If you believe you have experienced housing discrimination, you can contact the <a href="https://ohr.dc.gov/" rel="noopener">DC Office of Human Rights</a> or the <a href="https://www.hud.gov/program_offices/fair_housing_equal_opp" rel="noopener">U.S. Department of Housing and Urban Development, Office of Fair Housing and Equal Opportunity</a>.</p>
+</Legal>
+<style>
+  .eho-row__logo { width: 64px; height: 64px; }
+</style>

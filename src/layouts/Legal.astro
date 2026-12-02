@@ -1,0 +1,23 @@
+---
+import Base from './Base.astro';
+interface Props { title: string; heading: string; description: string; updated?: string }
+const { title, heading, description, updated = 'December 1, 2026' } = Astro.props;
+---
+<Base title={title} description={description}>
+  <article class="section">
+    <div class="container container--narrow legal">
+      <header class="legal__head">
+        <p class="eyebrow eyebrow--rule">Legal</p>
+        <h1 class="h1">{heading}</h1>
+        <p class="small muted">Last updated {updated}</p>
+      </header>
+      <div class="prose">
+        <slot />
+      </div>
+    </div>
+  </article>
+</Base>
+<style>
+  .legal__head { display: grid; gap: 1rem; margin-bottom: 3rem; }
+  .legal__head p { margin: 0; }
+</style>

@@ -1,0 +1,34 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site } from '../lib/data';
+---
+<Legal title="Accessibility" heading="Accessibility" description="Mt Olive Residences web accessibility commitment, known limitations and how to report a problem.">
+  <p>{site.name} wants everyone to be able to find a home here, and that starts with this website. We build to the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA and test with keyboard navigation, screen readers and automated tools.</p>
+
+  <h2>What we do</h2>
+  <ul>
+    <li>Every page works with a keyboard alone, with a visible orange focus ring.</li>
+    <li>Every image has a text alternative. Decorative frames and textures are hidden from assistive technology.</li>
+    <li>The building index and unit finder can be used with a keyboard and a screen reader; results are announced as they change.</li>
+    <li>Floor plans have a text alternative: a room list with dimensions.</li>
+    <li>Form labels are always visible, and errors are written next to the field and announced.</li>
+    <li>Motion respects your system's reduced-motion setting. Nothing flashes.</li>
+    <li>Text contrast meets or exceeds WCAG AA on every background.</li>
+  </ul>
+
+  <h2>Known limitations</h2>
+  <ul>
+    <li>Third-party tools we embed, such as the tour scheduler and the map, are built by others. Where they fall short, the same information is available by phone or email, and tours can be booked by phone.</li>
+    <li>Interior photographs are virtually staged and may not reflect the exact finishes of every residence.</li>
+  </ul>
+
+  <h2>Accessible residences</h2>
+  <p><span class="ph">[PLACEHOLDER: list which residences, if any, are ADA or Type A/B accessible units, and the building's accessible route and entry details.]</span></p>
+
+  <h2>Report a problem</h2>
+  <p>If anything on this site is hard to use, tell us and we will fix it. We answer accessibility reports within {site.legal.accessibilityResponseDays} business days.</p>
+  <ul>
+    <li>Phone: {site.leasing.phone ? <a href={`tel:${site.leasing.phone}`}>{site.leasing.phoneDisplay}</a> : <span class="ph">{site.leasing.phoneDisplay}</span>}</li>
+    <li>Email: {site.leasing.email ? <a href={`mailto:${site.leasing.email}`}>{site.leasing.emailDisplay}</a> : <span class="ph">{site.leasing.emailDisplay}</span>}</li>
+  </ul>
+</Legal>

@@ -1,0 +1,149 @@
+{
+  "_readme": "Five unit types. Square footage ranges and plan files are placeholders until the architect's drawings arrive. Photos are virtually staged and their assignment to a unit type is a working guess; confirm with the leasing team.",
+  "types": [
+    {
+      "slug": "efficiency",
+      "name": "Efficiency",
+      "shortName": "EFFICIENCY",
+      "beds": 0,
+      "baths": 1,
+      "bedsLabel": "Studio",
+      "sqftRange": "[X]",
+      "count": 1,
+      "layouts": 1,
+      "summary": "One open room planned with care: a full kitchen, a defined sleeping zone, and big windows that make it feel larger than its [X] sq ft.",
+      "seo": "Studio apartment in Trinidad, Washington, DC",
+      "hero": "interior-kitchen-stools",
+      "gallery": ["interior-kitchen-stools", "interior-bath-tub"],
+      "plan": {
+        "file": null,
+        "rooms": [
+          { "name": "Living and sleeping", "dims": "[X] x [X] ft" },
+          { "name": "Kitchen", "dims": "[X] x [X] ft" },
+          { "name": "Bath", "dims": "[X] x [X] ft" }
+        ]
+      },
+      "penthouse": false
+    },
+    {
+      "slug": "one-bedroom",
+      "name": "One bedroom",
+      "shortName": "ONE BEDROOM",
+      "beds": 1,
+      "baths": 1,
+      "bedsLabel": "1 bed",
+      "sqftRange": "[650-780]",
+      "count": 17,
+      "layouts": "[N]",
+      "summary": "A separate bedroom, an open living and kitchen space, and light from [two exposures / oversized windows]. 17 residences, [N] layouts.",
+      "seo": "1 bedroom apartment in Trinidad, Washington, DC",
+      "hero": "interior-living",
+      "gallery": ["interior-living", "interior-kitchen-stools", "interior-bedroom", "interior-bath-tub"],
+      "plan": {
+        "file": null,
+        "rooms": [
+          { "name": "Living and dining", "dims": "[X] x [X] ft" },
+          { "name": "Kitchen", "dims": "[X] x [X] ft" },
+          { "name": "Bedroom", "dims": "[X] x [X] ft" },
+          { "name": "Bath", "dims": "[X] x [X] ft" }
+        ]
+      },
+      "penthouse": false
+    },
+    {
+      "slug": "two-bedroom",
+      "name": "Two bedroom",
+      "shortName": "TWO BEDROOM",
+      "beds": 2,
+      "baths": "[1-2]",
+      "bedsLabel": "2 bed",
+      "sqftRange": "[X]",
+      "count": 10,
+      "layouts": "[N]",
+      "summary": "Two real bedrooms at opposite ends, so the second room works as a bedroom, an office, or both.",
+      "seo": "2 bedroom apartment in Trinidad, Washington, DC",
+      "hero": "interior-kitchen",
+      "gallery": ["interior-kitchen", "interior-living", "interior-bedroom", "interior-bedroom-compact", "interior-bath-shower"],
+      "plan": {
+        "file": null,
+        "rooms": [
+          { "name": "Living and dining", "dims": "[X] x [X] ft" },
+          { "name": "Kitchen", "dims": "[X] x [X] ft" },
+          { "name": "Bedroom 1", "dims": "[X] x [X] ft" },
+          { "name": "Bedroom 2", "dims": "[X] x [X] ft" },
+          { "name": "Bath", "dims": "[X] x [X] ft" }
+        ]
+      },
+      "penthouse": false
+    },
+    {
+      "slug": "penthouse-one-bedroom",
+      "name": "Penthouse, one bedroom",
+      "shortName": "PENTHOUSE 1 BED",
+      "beds": 1,
+      "baths": 1,
+      "bedsLabel": "1 bed",
+      "sqftRange": "[X]",
+      "count": 2,
+      "layouts": 1,
+      "summary": "A top-floor one bedroom with [ceiling height / terrace / view] you will not find elsewhere in the building.",
+      "seo": "Penthouse for rent in Washington, DC",
+      "hero": "interior-dining",
+      "gallery": ["interior-dining", "interior-living", "interior-bedroom", "interior-bath-shower"],
+      "plan": {
+        "file": null,
+        "rooms": [
+          { "name": "Living and dining", "dims": "[X] x [X] ft" },
+          { "name": "Kitchen", "dims": "[X] x [X] ft" },
+          { "name": "Bedroom", "dims": "[X] x [X] ft" },
+          { "name": "Bath", "dims": "[X] x [X] ft" },
+          { "name": "[Terrace]", "dims": "[X] x [X] ft" }
+        ]
+      },
+      "penthouse": true
+    },
+    {
+      "slug": "penthouse-two-bedroom",
+      "name": "Penthouse, two bedroom",
+      "shortName": "PENTHOUSE 2 BED",
+      "beds": 2,
+      "baths": "[2]",
+      "bedsLabel": "2 bed",
+      "sqftRange": "[X]",
+      "count": 1,
+      "layouts": 1,
+      "summary": "The single two-bedroom penthouse: top-floor light on two sides and [ceiling height / terrace / view].",
+      "seo": "2 bedroom penthouse for rent in Washington, DC",
+      "hero": "interior-bedroom",
+      "gallery": ["interior-bedroom", "interior-dining", "interior-kitchen", "interior-bath-shower"],
+      "plan": {
+        "file": null,
+        "rooms": [
+          { "name": "Living and dining", "dims": "[X] x [X] ft" },
+          { "name": "Kitchen", "dims": "[X] x [X] ft" },
+          { "name": "Bedroom 1", "dims": "[X] x [X] ft" },
+          { "name": "Bedroom 2", "dims": "[X] x [X] ft" },
+          { "name": "Bath 1", "dims": "[X] x [X] ft" },
+          { "name": "Bath 2", "dims": "[X] x [X] ft" },
+          { "name": "[Terrace]", "dims": "[X] x [X] ft" }
+        ]
+      },
+      "penthouse": true
+    }
+  ],
+  "features": {
+    "_note": "Seen in the supplied interior photos. The photos are virtually staged; confirm each finish against the spec before launch.",
+    "confirmed": false,
+    "items": [
+      { "group": "Flooring", "label": "Wide-plank wood-look flooring throughout" },
+      { "group": "Kitchen", "label": "White shaker cabinetry with matte black pulls" },
+      { "group": "Kitchen", "label": "Quartz-style countertops and island seating" },
+      { "group": "Appliances", "label": "Stainless steel appliance package" },
+      { "group": "Bath", "label": "Tiled walk-in showers or tub-showers with matte black fixtures" },
+      { "group": "Light", "label": "Oversized black-framed windows, recessed lighting" },
+      { "group": "Laundry", "label": "[PLACEHOLDER: in-unit washer and dryer?]" },
+      { "group": "Heating and cooling", "label": "[PLACEHOLDER: central HVAC?]" },
+      { "group": "Closets", "label": "[PLACEHOLDER]" }
+    ]
+  }
+}

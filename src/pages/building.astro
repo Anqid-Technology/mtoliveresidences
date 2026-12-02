@@ -1,0 +1,220 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Frame from '../components/Frame.astro';
+import WindowReveal from '../components/WindowReveal.astro';
+import SplitLines from '../components/SplitLines.astro';
+import TourButton from '../components/TourButton.astro';
+import { photo } from '../lib/photos';
+import { site, features, counts, isPlaceholder } from '../lib/data';
+
+const street = photo('exterior-street');
+const heroPhoto = photo('exterior-hero');
+const kitchen = photo('interior-kitchen');
+const bath = photo('interior-bath-shower');
+const living = photo('interior-living');
+
+const practical = [
+  { label: 'Parking', value: '[PLACEHOLDER: on-site parking, street parking, EV charging?]' },
+  { label: 'Pets', value: '[PLACEHOLDER pet policy]. Assistance animals are welcome.' },
+  { label: 'Laundry', value: '[PLACEHOLDER: in-unit or shared laundry]' },
+  { label: 'Packages', value: '[PLACEHOLDER: package room or lockers]' },
+  { label: 'Utilities', value: '[PLACEHOLDER: which utilities are included]' },
+  { label: 'Smoking', value: '[PLACEHOLDER smoking policy]' },
+  { label: 'Elevator', value: '[PLACEHOLDER: elevator to all floors, or walk-up]' },
+  { label: 'Accessibility', value: '[PLACEHOLDER: accessible entry, route and any ADA or Type A/B residences]' },
+  { label: 'Lease terms', value: '[PLACEHOLDER: lease lengths, furnished or unfurnished]' },
+  { label: 'Deposit', value: `Security deposit ${site.leasing.deposit}.` },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: Astro.site?.toString() },
+      { '@type': 'ListItem', position: 2, name: 'The Building', item: new URL('/building', Astro.site).toString() },
+    ],
+  },
+];
+---
+
+<Base title="The Building" description={`${site.name} at ${site.address.formatted}: ${counts.total} residences behind charcoal brick, light gray panels and orange-framed windows. Architecture, finishes, amenities and practical details.`} jsonLd={jsonLd}>
+  <!-- Chapter 1: Designed to stand out -->
+  <section class="section--tight" data-chapter="Designed to stand out">
+    <div class="container">
+      <div class="chapter-head" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">Chapter 1</p>
+        <SplitLines as="h1" class="h1" lines={['Designed to', 'stand out.']} />
+        <p class="lead muted measure rise" style="--i:1">{site.building.exterior} The orange surrounds frame every window; this site borrows that frame for everything it shows you.</p>
+        {site.building.architect && <p class="small muted rise" style="--i:2">Architecture: {site.building.architect}</p>}
+      </div>
+      <div class="arch-grid">
+        <div class="arch-grid__main">
+          <Frame>
+            <WindowReveal>
+              <Picture src={heroPhoto.src} alt={heroPhoto.alt} widths={[480, 768, 1086]} sizes="(min-width: 960px) 55vw, 100vw" formats={['avif', 'webp']} fallbackFormat="jpg" loading="eager" fetchpriority="high" decoding="async" class="arch-img arch-img--tall" />
+            </WindowReveal>
+          </Frame>
+          <p class="caption">{heroPhoto.caption}</p>
+        </div>
+        <div class="arch-grid__side">
+          <Frame variant="bar">
+            <WindowReveal>
+              <Image src={street.src} alt={street.alt} widths={[480, 768, 1200]} sizes="(min-width: 960px) 40vw, 100vw" loading="lazy" decoding="async" class="arch-img arch-img--wide" />
+            </WindowReveal>
+          </Frame>
+          <p class="caption">{street.caption}</p>
+          <dl class="arch-facts">
+            <div><dt>Residences</dt><dd class="mono">{counts.total}</dd></div>
+            <div><dt>Floors</dt><dd class="mono">{site.building.floors}</dd></div>
+            <div><dt>Penthouses</dt><dd class="mono">{counts.penthouses}</dd></div>
+            <div><dt>Completed</dt><dd class="mono"><span class:list={[isPlaceholder(site.building.yearBuilt) && 'ph']}>{site.building.yearBuilt}</span></dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 2: Inside -->
+  <section class="section mood-panel cv-auto" data-chapter="Inside">
+    <div class="container grid-12 inside-grid">
+      <div class="inside-copy" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">Chapter 2</p>
+        <SplitLines as="h2" class="h2" lines={['Inside.']} />
+        <p class="lead muted rise" style="--i:1">Calm rooms behind bold walls. Light floors, white kitchens, matte black details, and windows big enough to be the art.</p>
+        {!features.confirmed && <p class="small muted rise" style="--i:2"><span class="ph">[Finishes to be confirmed against the spec before launch.]</span></p>}
+        <ul class="features rise" style="--i:3">
+          {features.items.map((f) => (
+            <li class="feature">
+              <span class="eyebrow feature__group">{f.group}</span>
+              <span class:list={['feature__label', isPlaceholder(f.label) && 'ph']}>{f.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="inside-media">
+        <div class="inside-media__a">
+          <Frame variant="l">
+            <WindowReveal>
+              <Image src={kitchen.src} alt={kitchen.alt} widths={[480, 768, 1086]} sizes="(min-width: 960px) 30vw, 100vw" loading="lazy" decoding="async" class="arch-img arch-img--tall" />
+            </WindowReveal>
+          </Frame>
+          <p class="caption">{kitchen.caption}</p>
+        </div>
+        <div class="inside-media__b">
+          <Frame variant="bar">
+            <WindowReveal>
+              <Image src={bath.src} alt={bath.alt} widths={[480, 768, 1086]} sizes="(min-width: 960px) 25vw, 100vw" loading="lazy" decoding="async" class="arch-img arch-img--tall" />
+            </WindowReveal>
+          </Frame>
+          <p class="caption">{bath.caption}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 3: Amenities (real ones only) -->
+  <section class="section cv-auto" data-chapter="Amenities">
+    <div class="container">
+      <div class="chapter-head" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">Chapter 3</p>
+        <SplitLines as="h2" class="h2" lines={['Amenities.']} />
+      </div>
+      {site.amenities.length ? (
+        <ul class="amenity-grid">
+          {site.amenities.map((a: { label: string }) => <li class="amenity-tile">{a.label}</li>)}
+        </ul>
+      ) : (
+        <div class="amenity-empty">
+          <p class="lead muted">Only confirmed amenities are listed here.</p>
+          <p class="small"><span class="ph">{site.amenitiesNote}</span></p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Chapter 4: Practical details -->
+  <section class="section mood-panel cv-auto" data-chapter="Practical details">
+    <div class="container grid-12">
+      <div class="practical-head" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">Chapter 4</p>
+        <SplitLines as="h2" class="h2" lines={['Practical details.']} />
+        <p class="muted rise" style="--i:1">The questions every renter asks, answered plainly.</p>
+      </div>
+      <dl class="practical" data-rise>
+        {practical.map((p, i) => (
+          <div class="practical__row rise" style={`--i:${i}`}>
+            <dt>{p.label}</dt>
+            <dd>{p.value.split(/(\[[^\]]+\])/g).map((part) => (/^\[/.test(part) ? <span class="ph">{part}</span> : part))}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- Final call -->
+  <section class="section mood-brick cv-auto" data-chapter="Book a tour">
+    <div class="container grid-12 bcta">
+      <div class="bcta__copy" data-rise>
+        <SplitLines as="h2" class="h1" lines={['See it in person.']} />
+        <p class="lead rise" style="--i:1">Tours run <span class:list={[isPlaceholder(site.leasing.tourHours) && 'ph']}>{site.leasing.tourHours}</span>.</p>
+        <div class="rise" style="--i:2"><TourButton /></div>
+      </div>
+      <div class="bcta__media">
+        <Frame>
+          <Image src={living.src} alt={living.alt} widths={[480, 768, 1086]} sizes="(min-width: 960px) 40vw, 100vw" loading="lazy" decoding="async" class="arch-img arch-img--tall" />
+        </Frame>
+        <p class="caption">{living.caption}</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .caption { margin: 0.75rem 0 0; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); }
+  .chapter-head { display: grid; gap: 1rem; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+  .chapter-head p { margin: 0; }
+  :global(.arch-img) { width: 100%; object-fit: cover; }
+  :global(.arch-img--tall) { aspect-ratio: 3 / 4; }
+  :global(.arch-img--wide) { aspect-ratio: 4 / 3; }
+
+  .arch-grid { display: grid; gap: calc(var(--gutter) * 2); }
+  @media (min-width: 960px) { .arch-grid { grid-template-columns: 7fr 5fr; align-items: start; } }
+  .arch-grid__main, .arch-grid__side { margin: var(--frame-offset); }
+  .arch-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin: 2rem 0 0; padding-top: 1.5rem; border-top: 2px solid var(--rule); }
+  .arch-facts div { display: grid; gap: 0.25rem; }
+  .arch-facts dt { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); }
+  .arch-facts dd { margin: 0; font-size: 1.75rem; }
+
+  .inside-grid { align-items: start; }
+  .inside-copy { grid-column: 1 / -1; display: grid; gap: 1.25rem; }
+  .inside-copy p { margin: 0; }
+  .inside-media { grid-column: 1 / -1; display: grid; gap: calc(var(--gutter) * 1.5); margin-top: 2rem; }
+  @media (min-width: 640px) { .inside-media { grid-template-columns: 1fr 1fr; align-items: start; } .inside-media__b { margin-top: 4rem; } }
+  @media (min-width: 960px) { .inside-copy { grid-column: 1 / span 5; } .inside-media { grid-column: 7 / span 6; margin-top: 0; } }
+  .inside-media__a, .inside-media__b { margin: var(--frame-offset); }
+  .features { list-style: none; margin: 1rem 0 0; padding: 0; border-top: 2px solid var(--rule); }
+  .feature { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .feature__group { color: var(--accent-text); }
+  .feature__label { font-weight: 600; }
+
+  .amenity-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .amenity-tile { padding: 1.5rem; border: 2px solid var(--rule); font-weight: 600; }
+  .amenity-empty { display: grid; gap: 0.75rem; padding: 2rem; border: 2px dashed var(--rule); }
+  .amenity-empty p { margin: 0; }
+
+  .practical-head { grid-column: 1 / -1; display: grid; gap: 1rem; align-content: start; margin-bottom: 2rem; }
+  .practical-head p { margin: 0; }
+  .practical { grid-column: 1 / -1; margin: 0; border-top: 2px solid var(--rule); }
+  @media (min-width: 960px) { .practical-head { grid-column: 1 / span 4; margin-bottom: 0; } .practical { grid-column: 6 / span 7; } }
+  .practical__row { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+  .practical__row dt { font-weight: 700; }
+  .practical__row dd { margin: 0; }
+
+  .bcta { align-items: center; }
+  .bcta__copy { grid-column: 1 / -1; display: grid; gap: 1.5rem; justify-items: start; }
+  .bcta__copy p { margin: 0; }
+  .bcta__media { grid-column: 1 / -1; margin: calc(var(--frame-offset) + 2rem) var(--frame-offset) var(--frame-offset); }
+  @media (min-width: 960px) { .bcta__copy { grid-column: 1 / span 6; } .bcta__media { grid-column: 8 / span 5; margin-top: var(--frame-offset); } }
+</style>

@@ -1,0 +1,48 @@
+/* Unit finder layout: building index sticky left on desktop, filters in a bottom sheet on mobile */
+.finder { display: grid; gap: 2.5rem; }
+@media (min-width: 960px) { .finder { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: calc(var(--gutter) * 2); align-items: start; } }
+.finder__index { display: none; }
+@media (min-width: 960px) { .finder__index { display: block; position: sticky; top: calc(var(--header-h) + 24px); } }
+.finder__index .bindex { grid-template-columns: 1fr; }
+.finder__main { display: grid; gap: 1.5rem; min-width: 0; }
+.finder__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 2px solid var(--rule); }
+.finder__count { margin: 0; font-size: 0.875rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.finder__filters { display: grid; gap: 1.25rem; }
+@media (min-width: 640px) { .finder__filters { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1280px) { .finder__filters { grid-template-columns: 1fr 1fr 1fr; } }
+.finder__filter-actions { grid-column: 1 / -1; display: flex; gap: 0.75rem; justify-content: space-between; align-items: center; }
+.finder__done { display: none; }
+
+/* Mobile: bottom sheet */
+@media (max-width: 959px) {
+  .finder__sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 85svh; overflow-y: auto; background: var(--color-paper); color: var(--color-ink); padding: 1.5rem var(--gutter) calc(1.5rem + env(safe-area-inset-bottom)); border-top: 6px solid var(--color-orange); transform: translateY(100%); visibility: hidden; transition: transform var(--dur-base) var(--ease-out), visibility 0s var(--dur-base); }
+  .finder__sheet.is-open { transform: none; visibility: visible; transition: transform var(--dur-base) var(--ease-out); }
+  .finder__scrim { position: fixed; inset: 0; z-index: 65; background: rgba(22, 20, 20, 0.5); }
+  .finder__done { display: inline-flex; }
+  @media (prefers-reduced-motion: reduce) { .finder__sheet { transition: none; } }
+}
+@media (min-width: 960px) { .finder__toggle { display: none; } .finder__scrim { display: none; } }
+
+.finder__results { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+@media (min-width: 640px) { .finder__results { grid-template-columns: 1fr 1fr; } }
+.ucard { display: grid; grid-template-columns: 96px 1fr; gap: 1rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); animation: ucard-in var(--dur-base) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+@media (min-width: 1280px) { .ucard { grid-template-columns: 128px 1fr; } }
+@keyframes ucard-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ucard { animation: none; } }
+.ucard__media { display: block; aspect-ratio: 4 / 5; background: var(--color-panel); overflow: hidden; border-left: 4px solid var(--color-orange); border-bottom: 4px solid var(--color-orange); }
+.ucard__media img { width: 100%; height: 100%; object-fit: cover; }
+.ucard__body { display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
+.ucard__body p { margin: 0; }
+.ucard__top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.ucard__num { font-size: 1.25rem; }
+.ucard__title { font-size: 1.0625rem; font-weight: 800; font-stretch: 118%; text-transform: uppercase; letter-spacing: 0.02em; }
+.ucard__title a:hover { text-decoration: underline; text-decoration-color: var(--color-orange); text-decoration-thickness: 3px; text-underline-offset: 0.15em; }
+.ucard__price { font-size: 0.9375rem; }
+.ucard__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
+.ucard__caption { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); }
+
+.finder__empty { display: grid; gap: 1rem; padding: 2rem; border: 2px solid var(--rule); justify-items: start; }
+.finder__empty p { margin: 0; }
+.finder__waitlist { display: grid; gap: 1.25rem; width: 100%; max-width: 480px; }
+.finder__sent { font-weight: 600; }
+.finder__disclaimer { margin: 0.5rem 0 0; }

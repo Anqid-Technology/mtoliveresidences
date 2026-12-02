@@ -1,0 +1,306 @@
+---
+import { Picture, Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Frame from '../components/Frame.astro';
+import SplitLines from '../components/SplitLines.astro';
+import WindowReveal from '../components/WindowReveal.astro';
+import TourButton from '../components/TourButton.astro';
+import UnitCard from '../components/UnitCard.astro';
+import Arrow from '../components/Arrow.astro';
+import BuildingIndex from '../components/BuildingIndex';
+import { photo } from '../lib/photos';
+import { site, counts, unitTypes, floors, isPlaceholder } from '../lib/data';
+import { unitsLite } from '../lib/units-lite';
+import places from '../content/places.json';
+import '../styles/building-index.css';
+
+const hero = photo('exterior-hero');
+const heroAvif = await getImage({ src: hero.src, widths: [480, 768, 1086], format: 'avif' });
+const street = photo('exterior-street');
+const dining = photo('interior-dining');
+const lite = unitsLite();
+const featured = places.places.filter((p) => p.featured).slice(0, 6);
+const neighborhood = site.neighborhood.name;
+const metroWalk = site.metro.walkMinutes;
+const metroIsNumber = typeof metroWalk === 'number';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ApartmentComplex',
+    name: site.name,
+    url: Astro.site?.toString(),
+    image: new URL('/og.jpg', Astro.site).toString(),
+    description: site.description,
+    numberOfAccommodationUnits: counts.total,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: site.address.street,
+      addressLocality: site.address.city,
+      addressRegion: site.address.region,
+      postalCode: site.address.zip,
+      addressCountry: 'US',
+    },
+    geo: { '@type': 'GeoCoordinates', latitude: site.address.lat, longitude: site.address.lng },
+    containedInPlace: { '@type': 'Place', name: `${neighborhood}, Washington, DC` },
+    ...(site.leasing.phone ? { telephone: site.leasing.phone } : {}),
+    ...(site.amenities.length ? { amenityFeature: site.amenities.map((a: { label: string }) => ({ '@type': 'LocationFeatureSpecification', name: a.label, value: true })) } : {}),
+  },
+];
+---
+
+<Base transparentHeader jsonLd={jsonLd} ogImage="/og.jpg">
+  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={heroAvif.srcSet.attribute} imagesizes="100vw" fetchpriority="high" />
+  <!-- 1. Hero -->
+  <section class="hero mood-brick" data-hero data-chapter="Life, framed">
+    <div class="hero__media">
+      <Picture
+        src={hero.src}
+        alt={hero.alt}
+        widths={[480, 768, 1086]}
+        sizes="100vw"
+        formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        pictureAttributes={{ class: 'hero__picture' }}
+        class="hero__img"
+      />
+      <div class="hero__scrim" aria-hidden="true"></div>
+    </div>
+    <Frame draw="load" tight class="hero__frame"><span></span></Frame>
+
+    <div class="container hero__content">
+      <p class="eyebrow rise" data-rise style="--i:0">
+        Mt Olive Residences · <span class:list={[!site.neighborhood.confirmed && 'ph']}>{neighborhood}</span> · Washington, DC
+      </p>
+      <SplitLines as="h1" class="display hero__title" lines={['Life,', 'framed.']} />
+      <p class="lead hero__sub rise" data-rise style="--i:1">
+        {counts.total} modern residences in <span class:list={[!site.neighborhood.confirmed && 'ph']}>{neighborhood}</span>. Studios to two-bedroom penthouses, leasing now.
+      </p>
+      <div class="hero__actions rise" data-rise style="--i:2">
+        <a href="/residences" class="btn btn--primary" data-event="find_residence"><span>Find your residence</span><Arrow /></a>
+        <TourButton variant="secondary" />
+      </div>
+    </div>
+    <div class="hero__cue" aria-hidden="true"><span class="scroll-cue"></span></div>
+  </section>
+
+  <!-- 2. Statement -->
+  <section class="section mood-panel statement-section cv-auto" data-chapter="The building">
+    <div class="container grid-12 statement-grid">
+      <div class="statement-copy" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">The building</p>
+        <p class="statement rise" style="--i:1">Bold on the outside. Calm on the inside. Built around light, with oversized windows framed in orange and black steel.</p>
+        <a href="/building" class="btn btn--secondary rise" style="--i:2"><span>About the building</span><Arrow /></a>
+      </div>
+      <div class="statement-media">
+        <Frame variant="bar">
+          <WindowReveal>
+            <Image src={street.src} alt={street.alt} widths={[480, 768, 1200, 1448]} sizes="(min-width: 960px) 50vw, 100vw" loading="lazy" decoding="async" class="statement-img" />
+          </WindowReveal>
+        </Frame>
+        <p class="caption">{street.caption}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. By the numbers -->
+  <section class="mood-panel numbers-section cv-auto" aria-label="By the numbers">
+    <div class="container">
+      <ul class="numbers">
+        <li><span class="numbers__value mono" data-count={counts.total} aria-hidden="true">0</span><span class="visually-hidden">{counts.total}</span><span class="numbers__label">residences</span></li>
+        <li><span class="numbers__value mono" data-count={counts.plans} aria-hidden="true">0</span><span class="visually-hidden">{counts.plans}</span><span class="numbers__label">floor plans</span></li>
+        <li><span class="numbers__value mono" data-count={counts.penthouses} aria-hidden="true">0</span><span class="visually-hidden">{counts.penthouses}</span><span class="numbers__label">penthouses</span></li>
+        <li>
+          {metroIsNumber ? (
+            <><span class="numbers__value mono" data-count={metroWalk} aria-hidden="true">0</span><span class="visually-hidden">{metroWalk}</span></>
+          ) : (
+            <span class="numbers__value mono ph">{metroWalk}</span>
+          )}
+          <span class="numbers__label">min to {site.metro.station} on foot</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. The building index -->
+  <section class="section cv-auto" data-chapter="Choose your floor" id="floors">
+    <div class="container">
+      <div class="section-head" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">The building index</p>
+        <SplitLines as="h2" class="h2" lines={['Choose your floor.']} />
+        <p class="lead muted measure rise" style="--i:1">Every residence, floor by floor. Tap a floor and its open residences light up.</p>
+      </div>
+      <BuildingIndex client:visible units={lite} floors={floors} penthouseFloor={site.building.penthouseFloor} />
+    </div>
+  </section>
+
+  <!-- 5. Residences preview -->
+  <section class="section mood-panel cv-auto" data-chapter="Residences">
+    <div class="container">
+      <div class="section-head section-head--row" data-rise>
+        <div>
+          <p class="eyebrow eyebrow--rule rise" style="--i:0">Residences</p>
+          <SplitLines as="h2" class="h2" lines={['Five ways to live here.']} />
+        </div>
+        <a href="/residences" class="btn btn--secondary rise" style="--i:1"><span>See all residences</span><Arrow /></a>
+      </div>
+      <div class="type-grid" data-rise>
+        {unitTypes.map((t, i) => <UnitCard type={t} index={i} />)}
+      </div>
+      <p class="small muted disclaimer">{site.pricingDisclaimer}</p>
+    </div>
+  </section>
+
+  <!-- 6. Penthouse teaser -->
+  <section class="section mood-brick cv-auto" data-chapter="Penthouses">
+    <div class="container grid-12 ph-grid">
+      <div class="ph-copy" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">The top floor</p>
+        <SplitLines as="h2" class="h1" lines={['3 penthouses.', 'That is all.']} />
+        <p class="lead rise" style="--i:1">Top-floor residences with <span class="ph">[terraces / higher ceilings / wider views]</span>.</p>
+        <a href="/penthouses" class="btn btn--primary rise" style="--i:2"><span>Explore the penthouses</span><Arrow /></a>
+      </div>
+      <div class="ph-media">
+        <Frame>
+          <WindowReveal>
+            <Image src={dining.src} alt={dining.alt} widths={[480, 768, 1086]} sizes="(min-width: 960px) 45vw, 100vw" loading="lazy" decoding="async" class="ph-img" />
+          </WindowReveal>
+        </Frame>
+        <p class="caption">{dining.caption}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Neighborhood teaser -->
+  <section class="section cv-auto" data-chapter="Neighborhood">
+    <div class="container">
+      <div class="section-head section-head--row" data-rise>
+        <div>
+          <p class="eyebrow eyebrow--rule rise" style="--i:0">{neighborhood}, NE</p>
+          <SplitLines as="h2" class="h2" lines={['Everything within reach.']} />
+        </div>
+        <a href="/neighborhood" class="btn btn--secondary rise" style="--i:1"><span>Explore the neighborhood</span><Arrow /></a>
+      </div>
+      <ul class="places" data-rise>
+        {featured.map((p, i) => (
+          <li class="place rise" style={`--i:${i}`}>
+            <span class="eyebrow place__cat">{places.categories.find((c) => c.id === p.category)?.label}</span>
+            <span class="place__name">{p.name}</span>
+            <span class="mono place__time">
+              {'walk' in p ? <><span class:list={[isPlaceholder(p.walk) && 'ph']}>{p.walk}</span> min walk</> : <><span class:list={[isPlaceholder(p.drive) && 'ph']}>{p.drive}</span> min drive</>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8. Amenities strip (only real ones) -->
+  {site.amenities.length > 0 && (
+    <section class="section--tight mood-panel" aria-label="Amenities">
+      <div class="container">
+        <ul class="amenities">
+          {site.amenities.map((a: { label: string }) => <li class="amenity">{a.label}</li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- 9. Final call -->
+  <section class="section mood-panel cv-auto" data-chapter="Book a tour">
+    <div class="container">
+      <Frame class="final-call">
+        <div class="final-call__inner mood-paper" data-rise>
+          <SplitLines as="h2" class="h1" lines={['See it in person.']} />
+          <p class="lead rise" style="--i:1">Tours run <span class:list={[isPlaceholder(site.leasing.tourHours) && 'ph']}>{site.leasing.tourHours}</span>. Pick a time that works for you.</p>
+          <div class="rise" style="--i:2"><TourButton /></div>
+        </div>
+      </Frame>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; }
+  .hero__media { position: absolute; inset: -80px 0 0 0; }
+  :global(.hero__picture) { display: block; width: 100%; height: 100%; }
+  :global(.hero__img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+  .hero__scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(22, 20, 20, 0.86) 0%, rgba(22, 20, 20, 0.45) 38%, rgba(22, 20, 20, 0.04) 68%, rgba(22, 20, 20, 0.28) 100%); }
+  .hero__frame { position: absolute; inset: var(--header-h) 20px 20px; z-index: 2; pointer-events: none; }
+  @media (min-width: 960px) { .hero__frame { inset: var(--header-h) 40px 40px; } }
+  .hero__content { position: relative; z-index: 3; display: grid; gap: 1.25rem; justify-items: start; padding-block: calc(var(--header-h) + 2rem) clamp(88px, 14vh, 150px); }
+  @media (min-width: 960px) { .hero__content { padding-inline: calc(var(--gutter) + 40px); gap: 1.5rem; } }
+  .hero__title { color: var(--color-paper); }
+  .hero__sub { max-width: 34ch; color: var(--color-paper); }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .hero__cue { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 3; }
+  @media (min-width: 960px) { .hero__cue { bottom: 60px; } }
+
+  /* Shared section head */
+  .section-head { display: grid; gap: 1rem; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+  .section-head .eyebrow { margin: 0; }
+  .section-head .lead { margin: 0; }
+  .section-head--row { align-items: end; }
+  @media (min-width: 960px) { .section-head--row { grid-template-columns: 1fr auto; } }
+
+  /* Statement */
+  .statement-grid { align-items: center; }
+  .statement-copy { grid-column: 1 / -1; display: grid; gap: 1.5rem; justify-items: start; }
+  .statement-copy .eyebrow { margin: 0; }
+  .statement-media { grid-column: 1 / -1; margin-top: 2rem; }
+  @media (min-width: 960px) {
+    .statement-copy { grid-column: 1 / span 6; }
+    .statement-media { grid-column: 8 / span 5; margin-top: 0; }
+  }
+  :global(.statement-img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .caption { margin: 0.75rem 0 0; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); }
+
+  /* Numbers */
+  .numbers-section { padding-bottom: var(--section); }
+  .numbers { list-style: none; margin: 0; padding: 2rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--gutter); border-top: 2px solid var(--rule); }
+  @media (min-width: 960px) { .numbers { grid-template-columns: repeat(4, 1fr); } }
+  .numbers li { display: grid; gap: 0.35rem; }
+  .numbers__value { font-size: clamp(2.5rem, 2rem + 3vw, 4.5rem); line-height: 1; letter-spacing: -0.02em; }
+  .numbers__label { font-size: 0.9375rem; color: var(--fg-muted); max-width: 16ch; }
+
+  /* Type grid */
+  .type-grid { display: grid; gap: calc(var(--gutter) * 1.5) var(--gutter); grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .type-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) { .type-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1280px) { .type-grid { grid-template-columns: repeat(5, 1fr); } }
+  .disclaimer { margin: 2.5rem 0 0; }
+
+  /* Penthouse teaser */
+  .ph-grid { align-items: center; }
+  .ph-copy { grid-column: 1 / -1; display: grid; gap: 1.5rem; justify-items: start; }
+  .ph-copy .eyebrow { margin: 0; }
+  .ph-media { grid-column: 1 / -1; margin-top: 2rem; }
+  @media (min-width: 960px) {
+    .ph-copy { grid-column: 1 / span 6; }
+    .ph-media { grid-column: 8 / span 5; margin-top: 0; }
+  }
+  :global(.ph-img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+
+  /* Places */
+  .places { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; grid-template-columns: 1fr; border-top: 2px solid var(--rule); }
+  @media (min-width: 640px) { .places { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) { .places { grid-template-columns: repeat(3, 1fr); } }
+  .place { display: grid; gap: 0.35rem; padding: 1.5rem 0; border-bottom: 2px solid var(--rule); }
+  @media (min-width: 640px) { .place { padding: 1.75rem 1.5rem 1.75rem 0; } }
+  .place__cat { color: var(--accent-text); }
+  .place__name { font-size: 1.25rem; font-weight: 700; font-stretch: 112%; }
+  .place__time { font-size: 0.8125rem; color: var(--fg-muted); }
+
+  /* Amenities */
+  .amenities { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .amenity { padding: 0.75rem 1rem; border: 2px solid var(--rule); font-weight: 600; }
+
+  /* Final call */
+  .final-call { margin: var(--frame-offset); }
+  .final-call__inner { display: grid; gap: 1.5rem; justify-items: start; padding: clamp(2.5rem, 8vw, 6rem) clamp(1.5rem, 6vw, 5rem); }
+  .final-call__inner .lead { margin: 0; }
+</style>

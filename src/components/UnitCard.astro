@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import Frame from './Frame.astro';
+import Tag from './Tag.astro';
+import { photo } from '../lib/photos';
+import { availableCount, bathsLabel, formatRent, fromRent, type UnitType } from '../lib/data';
+
+interface Props { type: UnitType; index?: number; eager?: boolean }
+const { type, index = 0, eager = false } = Astro.props;
+const hero = photo(type.hero);
+const rent = fromRent(type.slug);
+const available = availableCount(type.slug);
+const tag = available > 0 ? { kind: 'available' as const, label: `${available} available` } : { kind: 'leased' as const, label: 'Leased' };
+---
+
+<article class="card unit-card rise" style={`--i:${index}`}>
+  <Frame variant="l" class="unit-card__frame">
+    <a href={`/residences/${type.slug}`} class="card__media" aria-hidden="true" tabindex="-1">
+      <Image src={hero.src} alt="" widths={[480, 768, 1086]} sizes="(min-width: 960px) 22vw, 80vw" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    </a>
+  </Frame>
+  {hero.staged && <p class="unit-card__caption small muted">{hero.caption}</p>}
+  <div class="unit-card__body">
+    <h3 class="card__title"><a href={`/residences/${type.slug}`}>{type.shortName}</a></h3>
+    <p class="specs">
+      <span>{type.bedsLabel}</span>
+      <span>{bathsLabel(type.baths)}</span>
+      <span class:list={[/\[/.test(type.sqftRange) && 'ph']}>{type.sqftRange} sq ft</span>
+    </p>
+    <p class="unit-card__price mono">From <span class:list={[rent === null && 'ph']}>{formatRent(rent)}</span>/mo</p>
+    <Tag kind={tag.kind} label={tag.label} />
+  </div>
+</article>
+
+<style>
+  .unit-card__frame { margin: var(--frame-offset) 0 0 var(--frame-offset); }
+  .unit-card__caption { margin: 0; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .unit-card__body { display: grid; gap: 0.5rem; justify-items: start; }
+  .unit-card__body p { margin: 0; }
+  .unit-card__price { font-size: 1rem; }
+  .card__title a:hover, .card__title a:focus-visible { text-decoration: underline; text-decoration-color: var(--color-orange); text-decoration-thickness: 3px; text-underline-offset: 0.15em; }
+</style>

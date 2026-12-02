@@ -1,0 +1,114 @@
+---
+import Wordmark from './Wordmark.astro';
+import TourButton from './TourButton.astro';
+import EhoLogo from './EhoLogo.astro';
+import { nav, site } from '../lib/data';
+
+interface Props { transparent?: boolean }
+const { transparent = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const phone = site.leasing.phone;
+---
+
+<header class:list={['site-header', transparent && 'is-transparent']} data-header>
+  <div class="container site-header__inner">
+    <a href="/" class="site-header__brand" aria-label={`${site.name} home`}>
+      <Wordmark />
+    </a>
+
+    <nav class="site-header__nav" aria-label="Primary">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      {phone && (
+        <a href={`tel:${phone}`} class="site-header__phone" aria-label={`Call leasing at ${site.leasing.phoneDisplay}`} data-event="phone_click">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </a>
+      )}
+      <div class="site-header__tour"><TourButton size="sm" event="tour_cta_header" /></div>
+      <button class="site-header__menu" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+        <span class="site-header__menu-label" data-menu-label>Menu</span>
+        <span class="site-header__burger" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="menu mood-brick" id="site-menu" hidden data-menu>
+    <div class="container menu__inner">
+      <nav aria-label="Menu">
+        <ul class="menu__list">
+          {nav.map((item, i) => (
+            <li style={`--i:${i}`}><a href={item.href}>{item.label}</a></li>
+          ))}
+          <li style={`--i:${nav.length}`}><a href="/tour">Book a tour</a></li>
+          <li style={`--i:${nav.length + 1}`}><a href="/contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="menu__meta">
+        <p class="eyebrow">Leasing</p>
+        <p class="mono">{phone ? <a href={`tel:${phone}`} data-event="phone_click">{site.leasing.phoneDisplay}</a> : <span class="ph">{site.leasing.phoneDisplay}</span>}</p>
+        <p class="mono">{site.leasing.email ? <a href={`mailto:${site.leasing.email}`} data-event="email_click">{site.leasing.emailDisplay}</a> : <span class="ph">{site.leasing.emailDisplay}</span>}</p>
+        <p class="small muted">{site.address.formatted}</p>
+        <p class="menu__eho"><EhoLogo class="menu__eho-logo" /> <span class="small">Equal Housing Opportunity</span></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed; inset: 0 0 auto 0; z-index: 60; height: var(--header-h);
+    background: var(--color-paper); color: var(--color-ink);
+    --fg: var(--color-ink); --fg-muted: var(--color-steel);
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast);
+    border-bottom: 1px solid transparent;
+  }
+  .site-header.is-solid { border-bottom-color: var(--rule); }
+  .site-header.is-transparent:not(.is-solid):not(.is-open) {
+    background: transparent; color: var(--color-paper); --fg: var(--color-paper); --fg-muted: #D8D3CD;
+  }
+  .site-header__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .site-header__brand { display: inline-flex; align-items: center; }
+  .site-header__nav { display: none; }
+  .site-header__nav ul { display: flex; gap: clamp(1rem, 2vw, 2.25rem); list-style: none; margin: 0; padding: 0; }
+  .site-header__nav a {
+    display: inline-block; padding: 0.5rem 0; font-weight: 600; font-size: 0.9375rem; letter-spacing: 0.01em;
+    border-bottom: 2px solid transparent; transition: border-color var(--dur-fast);
+  }
+  .site-header__nav a:hover, .site-header__nav a[aria-current="page"] { border-bottom-color: var(--color-orange); }
+  .site-header__actions { display: flex; align-items: center; gap: 0.75rem; }
+  .site-header__phone { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+  .site-header__tour { display: none; }
+  .site-header__menu { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 0.25rem 0 0.75rem; font-weight: 700; font-stretch: 112%; font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .site-header__burger { display: inline-grid; gap: 5px; width: 24px; }
+  .site-header__burger i { display: block; height: 2px; background: currentColor; transition: transform var(--dur-fast) var(--ease-out); }
+  .is-open .site-header__burger i:first-child { transform: translateY(3.5px) rotate(45deg); }
+  .is-open .site-header__burger i:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+  @media (min-width: 960px) {
+    .site-header__nav { display: block; }
+    .site-header__tour { display: block; }
+    .site-header__menu, .site-header__phone { display: none; }
+  }
+
+  /* Mobile menu */
+  .menu { position: fixed; inset: var(--header-h) 0 0 0; z-index: 59; overflow-y: auto; }
+  .menu__inner { display: grid; gap: 2.5rem; padding-block: 2rem 3rem; min-height: 100%; align-content: space-between; }
+  .menu__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+  .menu__list a { display: block; padding: 0.35rem 0; font-size: clamp(2rem, 8vw, 3rem); font-weight: 800; font-stretch: 125%; line-height: 1.05; letter-spacing: -0.02em; }
+  .menu__list a:hover { color: var(--color-orange-glow); }
+  .menu__list li { opacity: 0; transform: translateY(16px); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); transition-delay: calc(var(--i) * 40ms); }
+  .menu:not([hidden]) .menu__list li { opacity: 1; transform: none; }
+  .menu__meta { display: grid; gap: 0.35rem; }
+  .menu__meta p { margin: 0; }
+  .menu__eho { display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 0.75rem; }
+  .menu__eho-logo { width: 28px; height: 28px; }
+  @media (min-width: 960px) { .menu { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .menu__list li { transition: none; } }
+</style>

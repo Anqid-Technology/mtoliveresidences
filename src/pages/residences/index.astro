@@ -1,0 +1,56 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SplitLines from '../../components/SplitLines.astro';
+import UnitFinder from '../../components/UnitFinder';
+import { site, unitTypes, floors, anyRents, MONTHS_LONG } from '../../lib/data';
+import { unitsLite } from '../../lib/units-lite';
+import { photo } from '../../lib/photos';
+import '../../styles/building-index.css';
+import '../../styles/finder.css';
+
+const lite = unitsLite();
+const types = unitTypes.map((t) => ({ slug: t.slug, name: t.name, shortName: t.shortName, beds: t.beds, penthouse: t.penthouse }));
+
+const photos: Record<string, { src: string; srcset: string; alt: string; staged: boolean }> = {};
+for (const t of unitTypes) {
+  const p = photo(t.hero);
+  const img = await getImage({ src: p.src, widths: [240, 480], format: 'webp' });
+  photos[t.slug] = { src: img.src, srcset: img.srcSet.attribute, alt: p.alt, staged: Boolean(p.staged) };
+}
+
+const now = new Date();
+const months = Array.from({ length: 12 }, (_, i) => {
+  const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+  return { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}` };
+});
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: Astro.site?.toString() },
+      { '@type': 'ListItem', position: 2, name: 'Residences', item: new URL('/residences', Astro.site).toString() },
+    ],
+  },
+];
+---
+
+<Base title="Residences" description={`Find your residence at ${site.name}: ${lite.length} apartments in ${site.neighborhood.name}, Washington, DC. Filter by size, floor, price and move-in date.`} jsonLd={jsonLd}>
+  <section class="section--tight">
+    <div class="container">
+      <div class="finder-head" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">Residences</p>
+        <SplitLines as="h1" class="h1" lines={['Find your residence.']} />
+        <p class="lead muted rise" style="--i:1">Filter by size, floor, price and move-in date.</p>
+      </div>
+      <UnitFinder client:load units={lite} floors={floors} penthouseFloor={site.building.penthouseFloor} types={types} photos={photos} anyRents={anyRents} months={months} disclaimer={site.pricingDisclaimer} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .finder-head { display: grid; gap: 1rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .finder-head p { margin: 0; }
+</style>

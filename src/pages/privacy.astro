@@ -1,0 +1,29 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site } from '../lib/data';
+---
+<Legal title="Privacy" heading="Privacy" description="How Mt Olive Residences handles the information you share through this website, analytics, SMS consent and deletion requests.">
+  <p>This policy covers {site.name} and this website. We collect only what we need to answer you and show you a home.</p>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>Forms.</strong> When you book a tour, send an inquiry or join the waitlist, we receive the details you type: name, email, phone if you give it, the residence type you are interested in, your desired move-in month and any message. We also record which page the form was on and, if you arrived from an advertisement, its campaign tags.</li>
+    <li><strong>Analytics.</strong> We use privacy-focused analytics that count visits and pages without cookies and without identifying you. No advertising trackers run on this site unless we tell you here and ask for consent first.</li>
+    <li><strong>Tour scheduling.</strong> If you pick a time through the embedded scheduler, that provider processes the booking under its own privacy policy.</li>
+  </ul>
+
+  <h2>What we never ask on this site</h2>
+  <p>We do not ask about household size, children, age, income source, disability, national origin, religion, criminal history, evictions or credit on any form on this site. Applications are handled separately, under our written screening policy, through a secure application portal.</p>
+
+  <h2>How we use it</h2>
+  <p>To reply to you, to confirm and remind you about a tour, and to tell you when a residence that matches your request opens. We do not sell your information.</p>
+
+  <h2>Text messages</h2>
+  <p>We send SMS reminders only if you tick the consent box on the tour form. Message frequency depends on your bookings. Message and data rates may apply. Reply STOP to cancel at any time and HELP for help.</p>
+
+  <h2>Keeping and deleting your information</h2>
+  <p>Form submissions are kept for as long as we are in contact about a residence, then deleted. To see or delete what we hold about you, email {site.leasing.email ? <a href={`mailto:${site.leasing.email}`}>{site.leasing.emailDisplay}</a> : <span class="ph">{site.leasing.emailDisplay}</span>} and we will act within 30 days.</p>
+
+  <h2>Contact</h2>
+  <p>{site.name}, {site.address.formatted}.</p>
+</Legal>

@@ -1,0 +1,181 @@
+---
+import Base from '../layouts/Base.astro';
+import SplitLines from '../components/SplitLines.astro';
+import TourButton from '../components/TourButton.astro';
+import Arrow from '../components/Arrow.astro';
+import { site, isPlaceholder } from '../lib/data';
+import places from '../content/places.json';
+
+const neighborhood = site.neighborhood.name;
+const cats = places.categories;
+const list = places.places;
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.formatted)}`;
+const mapPlaces = list.map((p) => ({ name: p.name, category: p.category, address: p.address, lat: p.lat, lng: p.lng }));
+const t = places.transit;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: Astro.site?.toString() },
+      { '@type': 'ListItem', position: 2, name: 'Neighborhood', item: new URL('/neighborhood', Astro.site).toString() },
+    ],
+  },
+];
+---
+
+<Base title="Neighborhood" description={`${neighborhood}, Washington, DC around ${site.name}: groceries, parks, transit and commute times from ${site.address.street}.`} jsonLd={jsonLd}>
+  <section class="section--tight" data-chapter="Neighborhood">
+    <div class="container">
+      <div class="nb-head" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0"><span class:list={[!site.neighborhood.confirmed && 'ph']}>{neighborhood}</span>, Northeast Washington</p>
+        <SplitLines as="h1" class="h1" lines={['Everything', 'within reach.']} />
+        <p class="lead muted measure rise" style="--i:1">Groceries a block away, the H Street corridor and the streetcar down the hill, parks and the river to the east. Here is what is near {site.address.street}.</p>
+      </div>
+
+      <!-- Map -->
+      <div class="nmap-wrap">
+        <div class="nmap mood-brick" data-map data-lat={site.address.lat} data-lng={site.address.lng} data-places={JSON.stringify(mapPlaces)} role="region" aria-label="Map of the neighborhood around Mt Olive Residences">
+          <div class="nmap__fallback">
+            <p class="eyebrow">Map</p>
+            <p class="nmap__address mono">{site.address.formatted}</p>
+            <div class="nmap__fallback-actions">
+              <button type="button" class="btn btn--primary btn--sm" data-map-load>Load interactive map</button>
+              <a href={mapsUrl} rel="noopener" target="_blank" class="btn btn--secondary btn--sm">Open in Google Maps</a>
+            </div>
+            <p class="small muted" data-map-note>Charcoal and orange, with every place below pinned.</p>
+          </div>
+        </div>
+        <div class="nmap__filters" role="group" aria-label="Filter places by category">
+          <button type="button" class="chip" data-cat="all" aria-pressed="true">All</button>
+          {cats.map((c) => <button type="button" class="chip" data-cat={c.id} aria-pressed="false">{c.label}</button>)}
+        </div>
+      </div>
+
+      <!-- Places -->
+      <ul class="nb-places" data-places-list>
+        {list.map((p, i) => (
+          <li class="nb-place" data-category={p.category}>
+            <span class="eyebrow nb-place__cat">{cats.find((c) => c.id === p.category)?.label}</span>
+            <span class="nb-place__name">{p.name}{!p.verified && <span class="visually-hidden"> (to be confirmed)</span>}</span>
+            <span class="small muted">{p.address}</span>
+            <span class="mono nb-place__time">
+              {'walk' in p ? <><span class:list={[isPlaceholder(p.walk) && 'ph']}>{p.walk}</span> min walk</> : <><span class:list={[isPlaceholder((p as { drive?: string }).drive) && 'ph']}>{(p as { drive?: string }).drive}</span> min drive</>}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p class="small muted nb-note">Walk and drive times are measured from {site.address.street}. <span class="ph">[Times to be measured before launch.]</span></p>
+    </div>
+  </section>
+
+  <!-- Commute -->
+  <section class="section mood-panel cv-auto" data-chapter="Getting around">
+    <div class="container grid-12">
+      <div class="nb-commute-head" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">Getting around</p>
+        <SplitLines as="h2" class="h2" lines={['Commute times.']} />
+        <div class="nb-transit rise" style="--i:1">
+          <p><span class="nb-line nb-line--red" aria-hidden="true"></span><strong>Metro:</strong> {t.metro.station}, {t.metro.line} Line, <span class:list={[isPlaceholder(t.metro.walk) && 'ph']}>{t.metro.walk}</span> min walk</p>
+          <p><strong>Streetcar:</strong> {t.streetcar.line}, nearest stop <span class:list={[isPlaceholder(t.streetcar.stop) && 'ph']}>{t.streetcar.stop}</span></p>
+          <p><strong>Bus:</strong> <span class:list={[isPlaceholder(t.bus.routes) && 'ph']}>{t.bus.routes}</span></p>
+          <p><strong>Capital Bikeshare:</strong> <span class:list={[isPlaceholder(t.bikeshare.dock) && 'ph']}>{t.bikeshare.dock}</span></p>
+          {(t.walkScore || t.transitScore) && (
+            <p class="nb-scores">
+              {t.walkScore && <span class="nb-score"><span class="mono">{t.walkScore}</span> Walk Score</span>}
+              {t.transitScore && <span class="nb-score"><span class="mono">{t.transitScore}</span> Transit Score</span>}
+            </p>
+          )}
+        </div>
+      </div>
+      <div class="nb-commute-table" data-rise>
+        <table class="commute">
+          <thead><tr><th scope="col">To</th><th scope="col">Metro</th><th scope="col">Bike</th><th scope="col">Drive</th></tr></thead>
+          <tbody>
+            {places.commute.map((c) => (
+              <tr>
+                <th scope="row">{c.to}</th>
+                <td class="mono"><span class:list={[isPlaceholder(c.metro) && 'ph']}>{c.metro}</span> min</td>
+                <td class="mono"><span class:list={[isPlaceholder(c.bike) && 'ph']}>{c.bike}</span> min</td>
+                <td class="mono"><span class:list={[isPlaceholder(c.drive) && 'ph']}>{c.drive}</span> min</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cv-auto" data-chapter="Book a tour">
+    <div class="container nb-cta">
+      <SplitLines as="h2" class="h2" lines={['Walk it yourself.']} />
+      <p class="lead muted">Book a tour and we will point out the shortcuts.</p>
+      <TourButton />
+    </div>
+  </section>
+</Base>
+
+<script src="../scripts/map.ts"></script>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const chips = document.querySelectorAll<HTMLButtonElement>('[data-cat]');
+    const items = document.querySelectorAll<HTMLElement>('.nb-place');
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+      const cat = chip.dataset.cat ?? 'all';
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      items.forEach((item) => { item.hidden = !(cat === 'all' || item.dataset.category === cat); });
+      document.dispatchEvent(new CustomEvent('nmap:filter', { detail: cat }));
+    }));
+  });
+</script>
+
+<style>
+  .nb-head { display: grid; gap: 1rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .nb-head p { margin: 0; }
+  .nmap-wrap { display: grid; gap: 1rem; margin-bottom: 2.5rem; }
+  .nmap { position: relative; aspect-ratio: 4 / 3; max-height: 70svh; min-height: 320px; border: var(--frame-stroke) solid var(--color-orange); overflow: hidden; }
+  @media (min-width: 960px) { .nmap { aspect-ratio: 21 / 9; } }
+  .nmap__fallback { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 0.75rem; padding: 2rem; z-index: 1;
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 48px 48px; }
+  .nmap__fallback p { margin: 0; }
+  .nmap__address { font-size: 1.125rem; }
+  .nmap__fallback-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+  .nmap.is-live .nmap__fallback { display: none; }
+  .nmap.is-failed [data-map-load], .nmap.is-failed [data-map-note] { display: none; }
+  :global(.nmap__home) { width: 26px; height: 26px; border: 5px solid var(--color-orange); background: var(--color-ink); box-sizing: border-box; cursor: pointer; }
+  :global(.nmap__pin) { width: 14px; height: 14px; background: var(--color-orange); border: 2px solid var(--color-ink); box-sizing: border-box; cursor: pointer; }
+  :global(.nmap__pin[hidden]) { display: none; }
+  :global(.maplibregl-popup-content) { background: var(--color-ink); color: var(--color-paper); border-radius: 0; font-family: var(--font-sans); font-size: 0.875rem; padding: 0.75rem 1rem; border-left: 4px solid var(--color-orange); }
+  :global(.maplibregl-popup-anchor-bottom .maplibregl-popup-tip) { border-top-color: var(--color-ink); }
+  :global(.maplibregl-popup-anchor-top .maplibregl-popup-tip) { border-bottom-color: var(--color-ink); }
+  :global(.maplibregl-ctrl-group) { border-radius: 0; }
+  .nmap__filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .nb-places { list-style: none; margin: 0; padding: 0; display: grid; border-top: 2px solid var(--rule); }
+  @media (min-width: 640px) { .nb-places { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) { .nb-places { grid-template-columns: repeat(3, 1fr); } }
+  .nb-place { display: grid; gap: 0.3rem; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--rule); }
+  .nb-place__cat { color: var(--accent-text); }
+  .nb-place__name { font-size: 1.125rem; font-weight: 700; font-stretch: 112%; }
+  .nb-place__time { font-size: 0.8125rem; color: var(--fg-muted); }
+  .nb-note { margin: 1.5rem 0 0; }
+
+  .nb-commute-head { grid-column: 1 / -1; display: grid; gap: 1rem; align-content: start; margin-bottom: 2rem; }
+  .nb-commute-head p { margin: 0; }
+  .nb-transit { display: grid; gap: 0.6rem; margin-top: 1rem; }
+  .nb-line { display: inline-block; width: 12px; height: 12px; margin-right: 0.5rem; vertical-align: middle; }
+  .nb-line--red { background: #BF0D3E; }
+  .nb-scores { display: flex; gap: 1rem; margin-top: 0.5rem; }
+  .nb-score { padding: 0.5rem 0.75rem; border: 2px solid var(--rule); font-size: 0.875rem; }
+  .nb-score .mono { font-size: 1.125rem; margin-right: 0.35rem; }
+  .nb-commute-table { grid-column: 1 / -1; }
+  @media (min-width: 960px) { .nb-commute-head { grid-column: 1 / span 5; margin-bottom: 0; } .nb-commute-table { grid-column: 7 / span 6; } }
+  .commute { width: 100%; border-collapse: collapse; }
+  .commute th { text-align: left; font-family: var(--font-mono); font-weight: 500; font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); padding: 0 0.5rem 0.75rem 0; border-bottom: 2px solid var(--fg); }
+  .commute tbody th { font-family: var(--font-sans); font-weight: 700; font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--fg); padding: 0.9rem 0.5rem 0.9rem 0; border-bottom: 1px solid var(--rule); }
+  .commute td { padding: 0.9rem 0.5rem 0.9rem 0; border-bottom: 1px solid var(--rule); }
+
+  .nb-cta { display: grid; gap: 1.25rem; justify-items: start; }
+  .nb-cta p { margin: 0; }
+</style>

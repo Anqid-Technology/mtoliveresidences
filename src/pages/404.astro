@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Frame from '../components/Frame.astro';
+import Arrow from '../components/Arrow.astro';
+---
+<Base title="Page not found" noindex>
+  <section class="section mood-paper">
+    <div class="container container--narrow">
+      <Frame draw="none" variant="l">
+        <div class="nf">
+          <p class="eyebrow eyebrow--rule">404</p>
+          <h1 class="h1">Nothing at this address.</h1>
+          <p class="lead muted">The page you were looking for moved or never existed. The residences are this way.</p>
+          <a href="/residences" class="btn btn--primary"><span>Find your residence</span><Arrow /></a>
+        </div>
+      </Frame>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { display: grid; gap: 1.5rem; justify-items: start; padding: 2rem 0 0 2rem; }
+  .nf .eyebrow, .nf .lead { margin: 0; }
+</style>

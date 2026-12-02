@@ -1,0 +1,87 @@
+---
+import Wordmark from './Wordmark.astro';
+import EhoLogo from './EhoLogo.astro';
+import { nav, legalNav, site } from '../lib/data';
+const year = new Date().getFullYear();
+const phone = site.leasing.phone;
+const email = site.leasing.email;
+---
+
+<footer class="site-footer mood-brick" id="contact-footer">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <Wordmark />
+        <p class="site-footer__tagline">{site.tagline}</p>
+        <address class="site-footer__address">
+          <span class="mono">{site.address.street}</span><br />
+          <span class="mono">{site.address.city}, {site.address.region} {site.address.zip}</span>
+        </address>
+      </div>
+
+      <div>
+        <h2 class="eyebrow site-footer__heading">Leasing</h2>
+        <ul class="site-footer__list">
+          <li>{phone ? <a href={`tel:${phone}`} data-event="phone_click">{site.leasing.phoneDisplay}</a> : <span class="ph">{site.leasing.phoneDisplay}</span>}</li>
+          <li>{email ? <a href={`mailto:${email}`} data-event="email_click">{site.leasing.emailDisplay}</a> : <span class="ph">{site.leasing.emailDisplay}</span>}</li>
+          <li class="muted">Hours: <span class:list={[/\[/.test(site.leasing.hours) && 'ph']}>{site.leasing.hours}</span></li>
+          <li><a href="/tour">Book a tour</a></li>
+          <li><a href="/contact">Send an inquiry</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="eyebrow site-footer__heading">Explore</h2>
+        <ul class="site-footer__list">
+          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="eyebrow site-footer__heading">Legal</h2>
+        <ul class="site-footer__list">
+          {legalNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+        {site.social.instagram || site.social.facebook ? (
+          <ul class="site-footer__list site-footer__social">
+            {site.social.instagram && <li><a href={site.social.instagram} rel="noopener">Instagram</a></li>}
+            {site.social.facebook && <li><a href={site.social.facebook} rel="noopener">Facebook</a></li>}
+          </ul>
+        ) : null}
+      </div>
+    </div>
+
+    <div class="site-footer__eho">
+      <EhoLogo class="site-footer__eho-logo" />
+      <p class="small">{site.equalHousingStatement}</p>
+    </div>
+
+    <div class="site-footer__bottom small muted">
+      <p>{site.pricingDisclaimer}</p>
+      <p>Interior photographs are virtually staged. &copy; {year} {site.name}. <a href="/accessibility">Accessibility</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-block: 4rem 2.5rem; margin-top: auto; }
+  @media (min-width: 960px) { .site-footer { padding-block: 6rem 3rem; } }
+  .site-footer__grid { display: grid; gap: 2.5rem; grid-template-columns: 1fr 1fr; }
+  @media (min-width: 960px) { .site-footer__grid { grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: var(--gutter); } }
+  .site-footer__brand { grid-column: 1 / -1; display: grid; gap: 1rem; align-content: start; }
+  @media (min-width: 960px) { .site-footer__brand { grid-column: auto; } }
+  .site-footer__tagline { font-size: 1.5rem; font-weight: 700; font-stretch: 118%; letter-spacing: -0.01em; margin: 0; }
+  .site-footer__address { font-style: normal; line-height: 1.6; }
+  .site-footer__heading { margin: 0 0 1rem; color: var(--color-orange-glow); }
+  .site-footer__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .site-footer__list a { text-decoration: none; }
+  .site-footer__list a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .site-footer__social { margin-top: 1.5rem; }
+  .site-footer__eho { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: start; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--rule); }
+  .site-footer__eho p { margin: 0; max-width: 90ch; }
+  .site-footer__eho-logo { width: 48px; height: 48px; }
+  .site-footer__bottom { margin-top: 2rem; display: grid; gap: 0.5rem; }
+  .site-footer__bottom p { margin: 0; max-width: none; }
+  @media (min-width: 960px) { .site-footer__bottom { grid-template-columns: 1fr 1fr; } .site-footer__bottom p:last-child { text-align: right; } }
+</style>

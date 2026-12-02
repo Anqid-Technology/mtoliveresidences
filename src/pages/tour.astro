@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import Frame from '../components/Frame.astro';
+import SplitLines from '../components/SplitLines.astro';
+import Arrow from '../components/Arrow.astro';
+import { site, unitTypes, MONTHS_LONG, isPlaceholder } from '../lib/data';
+
+const calLink = import.meta.env.PUBLIC_CAL_LINK as string | undefined;
+const now = new Date();
+const months = Array.from({ length: 12 }, (_, i) => {
+  const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+  return { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}` };
+});
+const tomorrow = new Date(now.getTime() + 86400000);
+const minSlot = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}T09:00`;
+---
+
+<Base title="Book a tour" description={`Book an in-person or live video tour of ${site.name}, ${site.address.formatted}. Pick a time that works for you.`}>
+  <section class="section--tight" data-chapter="Book a tour">
+    <div class="container grid-12 tour-grid">
+      <div class="tour-copy" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">Book a tour</p>
+        <SplitLines as="h1" class="h1" lines={['See it', 'in person.']} />
+        <p class="lead muted rise" style="--i:1">Tours run <span class:list={[isPlaceholder(site.leasing.tourHours) && 'ph']}>{site.leasing.tourHours}</span>. In person or on a live video call, whichever suits you.</p>
+        <p class="small muted rise" style="--i:2">We reply within <span class:list={[isPlaceholder(site.leasing.responsePromise) && 'ph']}>{site.leasing.responsePromise}</span>, <span class:list={[isPlaceholder(site.leasing.hours) && 'ph']}>{site.leasing.hours}</span>. Prefer to call? {site.leasing.phone ? <a href={`tel:${site.leasing.phone}`} data-event="phone_click">{site.leasing.phoneDisplay}</a> : <span class="ph">{site.leasing.phoneDisplay}</span>}</p>
+      </div>
+
+      <div class="tour-form-wrap">
+        <Frame variant="l" draw="none">
+          <form name="tour" method="POST" action="/thank-you?type=tour" data-netlify="true" netlify-honeypot="bot-field" class="tour-form" data-lead data-lead-form data-redirect="/thank-you?type=tour" novalidate>
+            <input type="hidden" name="form-name" value="tour" />
+            <input type="hidden" name="subject" value="Tour request from the website" />
+            <p class="visually-hidden" aria-hidden="true"><label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+            <input type="hidden" name="source_page" value="/tour" />
+            <input type="hidden" name="utm_source" /><input type="hidden" name="utm_medium" /><input type="hidden" name="utm_campaign" /><input type="hidden" name="utm_term" /><input type="hidden" name="utm_content" />
+
+            <!-- Step 1 -->
+            <fieldset class="tour-step">
+              <legend class="tour-step__legend"><span class="mono tour-step__num">1</span> How would you like to tour?</legend>
+              <div class="choice choice--row">
+                <label class="choice__item"><input type="radio" name="tour_type" value="In person" checked /> In person</label>
+                <label class="choice__item"><input type="radio" name="tour_type" value="Live video tour" /> Live video tour</label>
+              </div>
+              <div class="field">
+                <label class="field__label" for="t-type">Residence of interest</label>
+                <select id="t-type" name="unit_type" class="select" data-prefill="type">
+                  <option value="">Not sure yet</option>
+                  {unitTypes.map((t) => <option value={t.slug}>{t.name}</option>)}
+                </select>
+              </div>
+              <div class="field" data-unit-field hidden>
+                <label class="field__label" for="t-unit">Unit</label>
+                <input id="t-unit" name="unit" class="input" type="text" readonly data-prefill="unit" />
+              </div>
+            </fieldset>
+
+            <!-- Step 2 -->
+            <fieldset class="tour-step">
+              <legend class="tour-step__legend"><span class="mono tour-step__num">2</span> Pick a time</legend>
+              {calLink ? (
+                <div class="cal-facade" data-cal-link={calLink}>
+                  <p class="muted">See real-time availability and choose a slot.</p>
+                  <button type="button" class="btn btn--secondary" data-cal-open><span>Pick a time</span><Arrow /></button>
+                  <div class="cal-embed" data-cal-embed hidden></div>
+                </div>
+              ) : (
+                <div class="slots">
+                  <p class="muted slots__hint">Give us up to three times that work and we will confirm one.</p>
+                  <div class="field">
+                    <label class="field__label" for="t-slot1">First choice</label>
+                    <input id="t-slot1" name="slot_1" class="input" type="datetime-local" required min={minSlot} step="1800" aria-describedby="t-slot1-error" data-error-required="Pick at least one time." />
+                    <p id="t-slot1-error" class="field__error" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="t-slot2">Second choice <span class="muted">(optional)</span></label>
+                    <input id="t-slot2" name="slot_2" class="input" type="datetime-local" min={minSlot} step="1800" aria-describedby="t-slot2-error" />
+                    <p id="t-slot2-error" class="field__error" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="t-slot3">Third choice <span class="muted">(optional)</span></label>
+                    <input id="t-slot3" name="slot_3" class="input" type="datetime-local" min={minSlot} step="1800" aria-describedby="t-slot3-error" />
+                    <p id="t-slot3-error" class="field__error" aria-live="polite"></p>
+                  </div>
+                </div>
+              )}
+            </fieldset>
+
+            <!-- Step 3 -->
+            <fieldset class="tour-step">
+              <legend class="tour-step__legend"><span class="mono tour-step__num">3</span> Your details</legend>
+              <div class="tour-fields">
+                <div class="field">
+                  <label class="field__label" for="t-name">Name</label>
+                  <input id="t-name" name="name" class="input" type="text" required autocomplete="name" aria-describedby="t-name-error" />
+                  <p id="t-name-error" class="field__error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="t-email">Email</label>
+                  <input id="t-email" name="email" class="input" type="email" required autocomplete="email" inputmode="email" aria-describedby="t-email-error" />
+                  <p id="t-email-error" class="field__error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="t-phone">Mobile</label>
+                  <input id="t-phone" name="phone" class="input" type="tel" required autocomplete="tel" inputmode="tel" aria-describedby="t-phone-error" />
+                  <p id="t-phone-error" class="field__error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="t-move">Desired move-in month</label>
+                  <select id="t-move" name="move_in" class="select" required aria-describedby="t-move-error">
+                    <option value="">Choose a month</option>
+                    {months.map((m) => <option value={m.value}>{m.label}</option>)}
+                    <option value="flexible">Flexible</option>
+                  </select>
+                  <p id="t-move-error" class="field__error" aria-live="polite"></p>
+                </div>
+                <div class="field field--full">
+                  <label class="field__label" for="t-msg">Anything we should know? <span class="muted">(optional)</span></label>
+                  <textarea id="t-msg" name="message" class="textarea" rows="3"></textarea>
+                </div>
+                <label class="check field--full">
+                  <input type="checkbox" name="sms_consent" value="yes" />
+                  <span class="small">Text me reminders about this tour. Message frequency varies, message and data rates may apply. Reply STOP to cancel, HELP for help.</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="tour-submit">
+              <button type="submit" class="btn btn--primary"><span>{calLink ? 'Confirm booking' : 'Confirm tour request'}</span><Arrow /></button>
+              <p class="field__error" data-form-status role="alert"></p>
+              <p class="small muted">We never ask about household size, income source or anything else the Fair Housing Act and the DC Human Rights Act protect. <a href="/privacy">Privacy</a></p>
+            </div>
+          </form>
+        </Frame>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script src="../scripts/lead-form.ts"></script>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const params = new URLSearchParams(location.search);
+    const type = params.get('type');
+    const unit = params.get('unit');
+    const typeSel = document.querySelector<HTMLSelectElement>('[data-prefill="type"]');
+    if (type && typeSel && [...typeSel.options].some((o) => o.value === type)) typeSel.value = type;
+    const unitField = document.querySelector<HTMLElement>('[data-unit-field]');
+    const unitInput = document.querySelector<HTMLInputElement>('[data-prefill="unit"]');
+    if (unit && unitField && unitInput) { unitInput.value = unit; unitField.hidden = false; }
+
+    // Cal.com facade: the embed only loads on click.
+    const facade = document.querySelector<HTMLElement>('[data-cal-link]');
+    const open = facade?.querySelector<HTMLButtonElement>('[data-cal-open]');
+    const embed = facade?.querySelector<HTMLElement>('[data-cal-embed]');
+    if (facade && open && embed) {
+      open.addEventListener('click', () => {
+        open.hidden = true;
+        embed.hidden = false;
+        const link = facade.dataset.calLink!;
+        const iframe = document.createElement('iframe');
+        iframe.src = `${link}?embed=true&theme=light&layout=month_view`;
+        iframe.title = 'Choose a tour time';
+        iframe.loading = 'lazy';
+        iframe.style.cssText = 'width:100%;height:720px;border:0;';
+        embed.appendChild(iframe);
+      });
+    }
+  });
+</script>
+
+<style>
+  .tour-grid { align-items: start; }
+  .tour-copy { grid-column: 1 / -1; display: grid; gap: 1.25rem; align-content: start; }
+  .tour-copy p { margin: 0; }
+  .tour-form-wrap { grid-column: 1 / -1; margin: calc(var(--frame-offset) + 1.5rem) var(--frame-offset) var(--frame-offset); }
+  @media (min-width: 960px) {
+    .tour-copy { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + 32px); }
+    .tour-form-wrap { grid-column: 6 / span 7; margin-top: var(--frame-offset); }
+  }
+  .tour-form { display: grid; gap: 2.5rem; padding: 1.5rem 0 0 1.5rem; }
+  .tour-step { border: 0; padding: 0; margin: 0; display: grid; gap: 1.25rem; min-width: 0; }
+  .tour-step__legend { font-size: 1.375rem; font-weight: 800; font-stretch: 118%; letter-spacing: -0.01em; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem; }
+  .tour-step__num { display: inline-grid; place-items: center; width: 2rem; height: 2rem; background: var(--color-orange); color: var(--color-ink); font-size: 0.9375rem; }
+  .choice--row { grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .choice--row { grid-template-columns: 1fr 1fr; } }
+  .tour-fields { display: grid; gap: 1.25rem; }
+  @media (min-width: 640px) { .tour-fields { grid-template-columns: 1fr 1fr; } .field--full { grid-column: 1 / -1; } }
+  .slots { display: grid; gap: 1.25rem; }
+  .slots__hint { margin: 0; }
+  .cal-facade { display: grid; gap: 1rem; justify-items: start; }
+  .cal-facade p { margin: 0; }
+  .cal-embed { width: 100%; }
+  .tour-submit { display: grid; gap: 1rem; justify-items: start; }
+  .tour-submit p { margin: 0; }
+</style>

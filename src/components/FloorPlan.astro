@@ -1,0 +1,170 @@
+---
+/**
+ * Floor plan viewer: inline plan (SVG or image) with zoom and pan, a room list as the text alternative,
+ * and a PDF download. Until the architect's drawings arrive, a labeled placeholder plan is drawn from the room list.
+ */
+import type { UnitType } from '../lib/data';
+interface Props { type: UnitType }
+const { type } = Astro.props;
+const rooms = type.plan.rooms;
+const hasFile = Boolean(type.plan.file);
+const pdf = `/floorplans/${type.slug}.pdf`;
+
+// Placeholder layout: rooms as labeled boxes in two rows.
+const W = 800, H = 520, PAD = 24, GAP = 12;
+const perRow = Math.ceil(rooms.length / 2);
+const boxW = (W - PAD * 2 - GAP * (perRow - 1)) / perRow;
+const boxH = (H - PAD * 2 - GAP) / 2;
+const boxes = rooms.map((r, i) => {
+  const row = Math.floor(i / perRow);
+  const col = i % perRow;
+  return { ...r, x: PAD + col * (boxW + GAP), y: PAD + row * (boxH + GAP), w: boxW, h: boxH };
+});
+---
+
+<div class="plan">
+  <div class="plan__viewer" data-plan-viewer tabindex="0" role="group" aria-label={`Floor plan viewer for ${type.name}. Use the buttons to zoom.`}>
+    <div class="plan__canvas" data-plan-canvas>
+      {hasFile ? (
+        <img src={type.plan.file!} alt={`Floor plan of the ${type.name} residence`} width="1200" height="800" loading="lazy" decoding="async" />
+      ) : (
+        <svg viewBox={`0 0 ${W} ${H}`} class="plan__svg" role="img" aria-label={`Placeholder floor plan for ${type.name}: rooms shown as labeled boxes until the architect's drawing is added`}>
+          <defs>
+            <pattern id={`hatch-${type.slug}`} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="12" stroke="currentColor" stroke-width="1" opacity="0.12" />
+            </pattern>
+          </defs>
+          <rect x="4" y="4" width={W - 8} height={H - 8} fill={`url(#hatch-${type.slug})`} stroke="currentColor" stroke-width="3" />
+          {boxes.map((b) => (
+            <g>
+              <rect x={b.x} y={b.y} width={b.w} height={b.h} fill="var(--color-paper)" stroke="currentColor" stroke-width="2" />
+              <rect x={b.x} y={b.y + b.h - 8} width={b.w} height="8" fill="var(--color-orange)" />
+              <text x={b.x + 14} y={b.y + 30} font-family="Archivo, sans-serif" font-weight="700" font-size="18" fill="currentColor">{b.name}</text>
+              <text x={b.x + 14} y={b.y + 54} font-family="IBM Plex Mono, monospace" font-size="14" fill="var(--color-steel)">{b.dims}</text>
+            </g>
+          ))}
+          <text x={W / 2} y={H - 10} text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--color-orange-deep)" letter-spacing="2">[PLACEHOLDER PLAN: AWAITING ARCHITECT DRAWINGS]</text>
+        </svg>
+      )}
+    </div>
+    <div class="plan__controls" role="group" aria-label="Zoom">
+      <button type="button" class="plan__btn" data-plan-zoom="in" aria-label="Zoom in">+</button>
+      <button type="button" class="plan__btn" data-plan-zoom="out" aria-label="Zoom out">&minus;</button>
+      <button type="button" class="plan__btn plan__btn--reset" data-plan-zoom="reset">Reset</button>
+    </div>
+  </div>
+  <p class="plan__hint small muted">Drag to pan. Pinch, or hold Ctrl and scroll, to zoom.</p>
+
+  <div class="plan__aside">
+    <h3 class="h3">Rooms and dimensions</h3>
+    <table class="plan__rooms">
+      <thead><tr><th scope="col">Room</th><th scope="col">Dimensions</th></tr></thead>
+      <tbody>
+        {rooms.map((r) => (
+          <tr>
+            <td>{r.name}</td>
+            <td class="mono"><span class:list={[/\[/.test(r.dims) && 'ph']}>{r.dims}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    {hasFile ? (
+      <a href={pdf} download class="btn btn--secondary btn--sm" data-event="floorplan_download">Download plan (PDF)</a>
+    ) : (
+      <p class="small muted">PDF plan: <span class="ph">[PLACEHOLDER: add public/floorplans/{type.slug}.pdf and set plan.file in unit-types.json]</span></p>
+    )}
+  </div>
+</div>
+
+<style>
+  .plan { display: grid; gap: 2rem; }
+  @media (min-width: 960px) { .plan { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: calc(var(--gutter) * 2); align-items: start; } }
+  .plan__viewer { position: relative; overflow: hidden; background: var(--color-paper); border: 2px solid var(--rule); aspect-ratio: 800 / 520; touch-action: none; cursor: grab; }
+  .plan__viewer:active { cursor: grabbing; }
+  .plan__canvas { width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
+  .plan__canvas img, .plan__svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .plan__controls { position: absolute; right: 12px; top: 12px; display: flex; gap: 4px; }
+  .plan__btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; background: var(--color-ink); color: var(--color-paper); font-weight: 700; font-size: 1.25rem; }
+  .plan__btn--reset { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; padding-inline: 0.75rem; font-family: var(--font-mono); }
+  .plan__btn:hover { background: var(--color-orange); color: var(--color-ink); }
+  .plan__hint { margin: 0.75rem 0 0; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  @media (min-width: 960px) { .plan__hint { grid-column: 1; } .plan__aside { grid-row: 1 / span 2; grid-column: 2; } }
+  .plan__aside { display: grid; gap: 1.25rem; justify-items: start; }
+  .plan__aside h3 { margin: 0; }
+  .plan__rooms { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+  .plan__rooms th, .plan__rooms td { text-align: left; padding: 0.6rem 0.5rem 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  .plan__rooms th { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); font-weight: 500; }
+</style>
+
+<script>
+  function initPlan(viewer: HTMLElement) {
+    const canvas = viewer.querySelector<HTMLElement>('[data-plan-canvas]');
+    if (!canvas) return;
+    let scale = 1, tx = 0, ty = 0;
+    const pointers = new Map<number, { x: number; y: number }>();
+    let lastDist = 0, dragging = false, lx = 0, ly = 0;
+    const MIN = 1, MAX = 4;
+    const apply = () => { canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; };
+    const clamp = () => {
+      const r = viewer.getBoundingClientRect();
+      const maxX = 0, minX = r.width - r.width * scale;
+      const maxY = 0, minY = r.height - r.height * scale;
+      tx = Math.min(maxX, Math.max(minX, tx));
+      ty = Math.min(maxY, Math.max(minY, ty));
+    };
+    const zoomAt = (factor: number, cx: number, cy: number) => {
+      const next = Math.min(MAX, Math.max(MIN, scale * factor));
+      const k = next / scale;
+      tx = cx - (cx - tx) * k;
+      ty = cy - (cy - ty) * k;
+      scale = next;
+      clamp(); apply();
+    };
+    viewer.querySelectorAll<HTMLButtonElement>('[data-plan-zoom]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const r = viewer.getBoundingClientRect();
+        const mode = btn.dataset.planZoom;
+        if (mode === 'reset') { scale = 1; tx = 0; ty = 0; apply(); return; }
+        zoomAt(mode === 'in' ? 1.4 : 1 / 1.4, r.width / 2, r.height / 2);
+      });
+    });
+    viewer.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const r = viewer.getBoundingClientRect();
+      zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    viewer.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('button')) return;
+      viewer.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) { dragging = true; lx = e.clientX; ly = e.clientY; }
+      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; lastDist = Math.hypot(a.x - b.x, a.y - b.y); }
+    });
+    viewer.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const r = viewer.getBoundingClientRect();
+        if (lastDist) zoomAt(dist / lastDist, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+        lastDist = dist;
+      } else if (dragging && scale > 1) {
+        tx += e.clientX - lx; ty += e.clientY - ly; lx = e.clientX; ly = e.clientY;
+        clamp(); apply();
+      }
+    });
+    const end = (e: PointerEvent) => { pointers.delete(e.pointerId); if (pointers.size < 2) lastDist = 0; if (!pointers.size) dragging = false; };
+    viewer.addEventListener('pointerup', end);
+    viewer.addEventListener('pointercancel', end);
+    viewer.addEventListener('keydown', (e) => {
+      if (e.key === '+' || e.key === '=') { const r = viewer.getBoundingClientRect(); zoomAt(1.4, r.width / 2, r.height / 2); }
+      if (e.key === '-') { const r = viewer.getBoundingClientRect(); zoomAt(1 / 1.4, r.width / 2, r.height / 2); }
+      if (e.key === '0') { scale = 1; tx = 0; ty = 0; apply(); }
+    });
+  }
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-plan-viewer]').forEach(initPlan);
+  });
+</script>

@@ -1,0 +1,13 @@
+---
+/** Reveals its content through the building's 2 x 3 window grid, panes opening in sequence. */
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const order = [0, 1, 2, 3, 4, 5];
+---
+<div class:list={['panes', cls]} data-panes>
+  <slot />
+  <div class="panes__grid" aria-hidden="true">
+    {order.map((i) => <span class="pane" style={`--i:${i}`} />)}
+  </div>
+  <div class="panes__mullions" aria-hidden="true"></div>
+</div>

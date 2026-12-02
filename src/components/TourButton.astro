@@ -1,0 +1,22 @@
+---
+import Arrow from './Arrow.astro';
+interface Props {
+  label?: string;
+  unitType?: string;
+  unit?: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'sm' | 'md';
+  block?: boolean;
+  class?: string;
+  event?: string;
+}
+const { label = 'Book a tour', unitType, unit, variant = 'primary', size = 'md', block = false, class: cls = '', event = 'tour_cta' } = Astro.props;
+const params = new URLSearchParams();
+if (unitType) params.set('type', unitType);
+if (unit) params.set('unit', unit);
+const href = `/tour${params.size ? `?${params}` : ''}`;
+---
+<a href={href} class:list={['btn', `btn--${variant}`, size === 'sm' && 'btn--sm', block && 'btn--block', cls]} data-event={event}>
+  <span>{label}</span>
+  <Arrow />
+</a>

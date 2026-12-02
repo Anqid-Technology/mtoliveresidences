@@ -1,0 +1,167 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Frame from '../components/Frame.astro';
+import WindowReveal from '../components/WindowReveal.astro';
+import SplitLines from '../components/SplitLines.astro';
+import TourButton from '../components/TourButton.astro';
+import Tag from '../components/Tag.astro';
+import Arrow from '../components/Arrow.astro';
+import { photo } from '../lib/photos';
+import { site, units, typeBySlug, availability, formatRent, sqftLabel, bathsLabel, isPlaceholder } from '../lib/data';
+
+const phUnits = units.filter((u) => u.floor === site.building.penthouseFloor);
+const hero = photo('interior-dining');
+const galleryIds = ['interior-living', 'interior-bedroom', 'interior-kitchen', 'interior-bath-shower', 'interior-bedroom-compact'];
+const gallery = galleryIds.map((id) => ({ id, ...photo(id) }));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: Astro.site?.toString() },
+      { '@type': 'ListItem', position: 2, name: 'Penthouses', item: new URL('/penthouses', Astro.site).toString() },
+    ],
+  },
+];
+---
+
+<Base title="Penthouses" fullTitle={`Penthouses for rent in Washington, DC | ${site.name}`} description={`Three top-floor penthouses at ${site.name}, ${site.address.formatted}: two one-bedroom and one two-bedroom residence.`} jsonLd={jsonLd} transparentHeader bodyClass="is-brick">
+  <!-- Hero -->
+  <section class="ph-hero mood-brick" data-hero data-chapter="The top floor">
+    <div class="ph-hero__media">
+      <Picture src={hero.src} alt={hero.alt} widths={[480, 768, 1086]} sizes="100vw" formats={['avif', 'webp']} fallbackFormat="jpg" loading="eager" fetchpriority="high" decoding="async" pictureAttributes={{ class: 'ph-hero__picture' }} class="ph-hero__img" />
+      <div class="ph-hero__scrim" aria-hidden="true"></div>
+    </div>
+    <Frame draw="load" tight class="ph-hero__frame"><span></span></Frame>
+    <div class="container ph-hero__content">
+      <p class="eyebrow rise" data-rise style="--i:0">Penthouses · Floor {site.building.penthouseFloor}</p>
+      <SplitLines as="h1" class="display" lines={['The top', 'floor.']} />
+      <p class="lead rise" data-rise style="--i:1">Three residences with <span class="ph">[ceiling height / terrace / view]</span> you will not find elsewhere in the building.</p>
+      <div class="rise" data-rise style="--i:2"><TourButton label="Request a private tour" unitType="penthouse-one-bedroom" /></div>
+    </div>
+  </section>
+
+  <!-- Statement -->
+  <section class="section mood-brick cv-auto" data-chapter="3 penthouses">
+    <div class="container">
+      <SplitLines as="p" class="display ph-statement" lines={['3 penthouses.', 'That is all.']} />
+    </div>
+  </section>
+
+  <!-- Horizontal gallery: native scroll with snap -->
+  <section class="mood-brick ph-gallery-section cv-auto" data-chapter="Gallery" aria-labelledby="ph-gallery-heading">
+    <div class="container ph-gallery-head">
+      <h2 id="ph-gallery-heading" class="eyebrow eyebrow--rule">Inside the penthouses</h2>
+      <div class="ph-gallery-arrows">
+        <button type="button" class="ph-arrow" data-scroll="-1" aria-label="Previous photos"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 12H5M12 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" /></svg></button>
+        <button type="button" class="ph-arrow" data-scroll="1" aria-label="Next photos"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" /></svg></button>
+      </div>
+    </div>
+    <ul class="scroller ph-scroller" data-ph-scroller tabindex="0" aria-label="Penthouse photos, scroll horizontally">
+      {gallery.map((g) => (
+        <li class="ph-slide">
+          <Frame variant="l" tight>
+            <Image src={g.src} alt={g.alt} widths={[480, 768, 1086]} sizes="(min-width: 960px) 38vw, 82vw" loading="lazy" decoding="async" class="ph-slide__img" />
+          </Frame>
+          <p class="caption">{g.caption}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- One block per penthouse -->
+  <section class="section mood-brick cv-auto" id="units" data-chapter="The three">
+    <div class="container">
+      <ol class="ph-list">
+        {phUnits.map((u, i) => {
+          const t = typeBySlug(u.type)!;
+          const a = availability(u);
+          return (
+            <li class="ph-unit" data-rise>
+              <Frame variant="bar" tight draw="scroll">
+                <div class="ph-unit__inner">
+                  <div class="ph-unit__head rise" style="--i:0">
+                    <span class="mono ph-unit__num">{u.unit}</span>
+                    <Tag kind={a.kind} label={a.label} />
+                  </div>
+                  <h3 class="h2 ph-unit__title rise" style="--i:1">{t.name}</h3>
+                  <p class="specs ph-unit__specs rise" style="--i:2">
+                    <span>{t.bedsLabel}</span>
+                    <span>{bathsLabel(u.baths)}</span>
+                    <span class:list={[u.sqft === null && isPlaceholder(t.sqftRange) && 'ph']}>{sqftLabel(u, t)}</span>
+                    <span class="ph">{u.exposure}</span>
+                  </p>
+                  <p class="mono ph-unit__price rise" style="--i:3">From <span class:list={[u.rent === null && 'ph']}>{formatRent(u.rent)}</span>/mo</p>
+                  <p class="ph-unit__copy rise" style="--i:4">{t.summary.split(/(\[[^\]]+\])/g).map((part) => (/^\[/.test(part) ? <span class="ph">{part}</span> : part))}</p>
+                  <div class="ph-unit__actions rise" style="--i:5">
+                    <TourButton label="Request a private tour" unitType={t.slug} unit={u.unit} />
+                    <a href={`/residences/${t.slug}?unit=${u.unit}#plan`} class="btn btn--secondary"><span>Floor plan</span><Arrow /></a>
+                  </div>
+                </div>
+              </Frame>
+            </li>
+          );
+        })}
+      </ol>
+      <p class="small muted" style="margin-top:2.5rem">{site.pricingDisclaimer}</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const scroller = document.querySelector<HTMLElement>('[data-ph-scroller]');
+    if (!scroller) return;
+    document.querySelectorAll<HTMLButtonElement>('[data-scroll]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dir = Number(btn.dataset.scroll);
+        const slide = scroller.querySelector<HTMLElement>('.ph-slide');
+        const step = slide ? slide.getBoundingClientRect().width + 24 : scroller.clientWidth * 0.8;
+        scroller.scrollBy({ left: dir * step, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+    });
+  });
+</script>
+
+<style>
+  :global(body.is-brick) { background: var(--color-brick); }
+  .caption { margin: 0.75rem 0 0; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); }
+
+  .ph-hero { position: relative; min-height: 92svh; display: grid; align-items: end; overflow: hidden; }
+  .ph-hero__media { position: absolute; inset: 0; }
+  :global(.ph-hero__picture) { display: block; width: 100%; height: 100%; }
+  :global(.ph-hero__img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  .ph-hero__scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(43, 38, 36, 0.95) 0%, rgba(43, 38, 36, 0.55) 40%, rgba(43, 38, 36, 0.1) 70%, rgba(43, 38, 36, 0.3) 100%); }
+  .ph-hero__frame { position: absolute; inset: var(--header-h) 20px 20px; z-index: 2; pointer-events: none; }
+  @media (min-width: 960px) { .ph-hero__frame { inset: var(--header-h) 40px 40px; } }
+  .ph-hero__content { position: relative; z-index: 3; display: grid; gap: 1.25rem; justify-items: start; padding-block: calc(var(--header-h) + 2rem) clamp(72px, 12vh, 130px); }
+  @media (min-width: 960px) { .ph-hero__content { padding-inline: calc(var(--gutter) + 40px); } }
+  .ph-hero__content .lead { max-width: 36ch; margin: 0; }
+
+  .ph-statement { max-width: none; }
+
+  .ph-gallery-section { padding-bottom: var(--section); }
+  .ph-gallery-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .ph-gallery-head h2 { margin: 0; }
+  .ph-gallery-arrows { display: none; gap: 0.5rem; }
+  @media (hover: hover) and (pointer: fine) { .ph-gallery-arrows { display: flex; } }
+  .ph-arrow { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--rule); }
+  .ph-arrow:hover { border-color: var(--color-orange-glow); color: var(--color-orange-glow); }
+  .ph-scroller { padding-inline: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter))); scroll-padding-inline: var(--gutter); }
+  .ph-slide { width: min(82vw, 560px); }
+  @media (min-width: 960px) { .ph-slide { width: 38vw; } }
+  :global(.ph-slide__img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+
+  .ph-list { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--gutter) * 2); }
+  @media (min-width: 960px) { .ph-list { grid-template-columns: repeat(3, 1fr); gap: var(--gutter); } }
+  .ph-unit__inner { display: grid; gap: 1rem; justify-items: start; padding: 1.5rem 0 2rem; }
+  .ph-unit__inner p { margin: 0; }
+  .ph-unit__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; }
+  .ph-unit__num { font-size: 1.5rem; color: var(--color-orange-glow); }
+  .ph-unit__title { margin: 0; }
+  .ph-unit__price { font-size: 1.25rem; }
+  .ph-unit__copy { color: var(--fg-muted); }
+  .ph-unit__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+</style>

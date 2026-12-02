@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import Frame from '../components/Frame.astro';
+import Arrow from '../components/Arrow.astro';
+import { site, isPlaceholder } from '../lib/data';
+---
+
+<Base title="Thank you" noindex>
+  <section class="section">
+    <div class="container container--narrow">
+      <Frame draw="none">
+        <div class="ty" data-thank-you>
+          <p class="eyebrow eyebrow--rule" data-ty-eyebrow>Inquiry sent</p>
+          <h1 class="h1" data-ty-title>Got it.</h1>
+          <p class="lead muted" data-ty-sub>We will reply within <span class:list={[isPlaceholder(site.leasing.responsePromise) && 'ph']}>{site.leasing.responsePromise}</span>.</p>
+
+          <ol class="ty-steps">
+            <li><span class="mono ty-steps__num">1</span><span data-ty-step1>A leasing team member reads your message.</span></li>
+            <li><span class="mono ty-steps__num">2</span><span data-ty-step2>We reply by email or phone with answers and next steps.</span></li>
+            <li><span class="mono ty-steps__num">3</span><span data-ty-step3>If you like what you see, we help you apply.</span></li>
+          </ol>
+
+          <div class="ty-cal" data-ty-cal hidden>
+            <p class="eyebrow">Add it to your calendar</p>
+            <div class="ty-cal__actions">
+              <a class="btn btn--secondary btn--sm" data-ty-gcal href="#" rel="noopener" target="_blank">Google Calendar</a>
+              <a class="btn btn--secondary btn--sm" data-ty-ics href="#" download="mt-olive-tour.ics">Apple / Outlook (.ics)</a>
+            </div>
+            <p class="small muted">Your requested time is held until we confirm it.</p>
+          </div>
+
+          <div class="ty-actions">
+            <a href="/residences" class="btn btn--primary"><span>Browse the residences</span><Arrow /></a>
+            {site.leasing.phone ? <a href={`tel:${site.leasing.phone}`} class="btn btn--secondary" data-event="phone_click">Call {site.leasing.phoneDisplay}</a> : <span class="small muted">Leasing phone: <span class="ph">{site.leasing.phoneDisplay}</span></span>}
+          </div>
+        </div>
+      </Frame>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const p = new URLSearchParams(location.search);
+    const type = p.get('type') ?? 'inquiry';
+    const set = (sel: string, text: string) => { const el = document.querySelector<HTMLElement>(sel); if (el) el.textContent = text; };
+    const promise = document.querySelector<HTMLElement>('[data-ty-sub] .ph')?.outerHTML ?? '';
+
+    if (type === 'tour') {
+      const when = p.get('slot_1');
+      const whenText = when ? new Date(when).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+      set('[data-ty-eyebrow]', 'Tour requested');
+      set('[data-ty-title]', 'Got it. We will confirm your time.');
+      const sub = document.querySelector<HTMLElement>('[data-ty-sub]');
+      if (sub) sub.innerHTML = `${whenText ? `Requested: <strong>${whenText}</strong>. ` : ''}We confirm within ${promise || 'one business hour'}.`;
+      set('[data-ty-step1]', 'A leasing team member checks the calendar and confirms your time by email and text (if you opted in).');
+      set('[data-ty-step2]', `Meet us at ${p.get('tour_type') === 'Live video tour' ? 'the video link we send you' : '1001 17th St NE'}. Bring questions; we bring keys.`);
+      set('[data-ty-step3]', 'Like it? Apply the same day through the secure portal.');
+      if (when) {
+        const start = new Date(when);
+        const end = new Date(start.getTime() + 45 * 60000);
+        const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+        const title = encodeURIComponent('Tour: Mt Olive Residences');
+        const loc = encodeURIComponent('1001 17th St NE, Washington, DC 20002');
+        const gcal = document.querySelector<HTMLAnchorElement>('[data-ty-gcal]');
+        const ics = document.querySelector<HTMLAnchorElement>('[data-ty-ics]');
+        if (gcal) gcal.href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${fmt(start)}/${fmt(end)}&location=${loc}&details=${encodeURIComponent('Requested tour time, pending confirmation from the leasing team.')}`;
+        if (ics) {
+          const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mt Olive Residences//Tour//EN', 'BEGIN:VEVENT', `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`, 'SUMMARY:Tour: Mt Olive Residences', 'LOCATION:1001 17th St NE\\, Washington\\, DC 20002', 'DESCRIPTION:Requested tour time\\, pending confirmation.', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+          ics.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(body)}`;
+        }
+        const cal = document.querySelector<HTMLElement>('[data-ty-cal]');
+        if (cal) cal.hidden = false;
+      }
+    } else if (type === 'waitlist') {
+      set('[data-ty-eyebrow]', 'On the list');
+      set('[data-ty-title]', 'You are on the list.');
+      set('[data-ty-sub]', 'We will email you the moment a matching residence opens.');
+      set('[data-ty-step1]', 'Your request is logged with the residence type and budget you gave.');
+      set('[data-ty-step2]', 'When a match opens, you hear first, before it is listed.');
+      set('[data-ty-step3]', 'Book a tour from that email and we hold it for you.');
+    }
+  });
+</script>
+
+<style>
+  .ty { display: grid; gap: 1.5rem; justify-items: start; padding: clamp(1.5rem, 5vw, 3rem) clamp(1.25rem, 5vw, 3rem); }
+  .ty p { margin: 0; }
+  .ty-steps { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1rem; width: 100%; }
+  .ty-steps li { display: grid; grid-template-columns: 2rem 1fr; gap: 1rem; align-items: start; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+  .ty-steps__num { display: inline-grid; place-items: center; width: 2rem; height: 2rem; background: var(--color-orange); color: var(--color-ink); }
+  .ty-cal { display: grid; gap: 0.75rem; justify-items: start; }
+  .ty-cal__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .ty-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 0.5rem; }
+</style>
