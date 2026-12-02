@@ -1,6 +1,7 @@
-# Mt Olive Residences — site rules (condensed from the build handoff, kept locally in docs/HANDOFF.md, not committed)
+# Mt Olive Signature Residences — site rules (condensed from the build handoff, kept locally in docs/HANDOFF.md, not committed)
 
-Leasing website for a 31-unit rental building at 1001 17th St NE, Washington, DC 20002 (Trinidad, to confirm).
+Leasing website for a 31-unit rental building at 1001 17th St NE, Washington, DC 20002 (Trinidad, to confirm). Domain mtoliveresidences.com.
+Brand: logo kit SVGs in public/brand (never retype the logo), Playfair Display 600 headlines, Montserrat 500 body, charcoal #33302B / cream #F4E5D4 / orange #DD6312.
 Stack: Astro 5 static, Tailwind v4 (tokens in `src/styles/global.css`), Preact islands only for the unit finder
 and building index, CSS-first motion, Netlify Forms + one Netlify Function (`netlify/functions/lead-notify.mts`).
 

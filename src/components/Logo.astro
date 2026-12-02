@@ -1,0 +1,35 @@
+---
+/**
+ * The supplied logo artwork (public/brand/*.svg from the logo kit). Never retyped.
+ * variant: horizontal (header) | primary (stacked) | icon | wordmark
+ * theme: light (charcoal + orange, for light backgrounds) | reverse (cream + orange) | auto (both, CSS picks)
+ * Minimum widths from the guide: primary 120px, horizontal 180px, wordmark 100px, icon 48px.
+ */
+interface Props {
+  variant?: 'horizontal' | 'primary' | 'icon' | 'wordmark';
+  theme?: 'light' | 'reverse' | 'auto';
+  class?: string;
+  eager?: boolean;
+}
+const { variant = 'horizontal', theme = 'light', class: cls = '', eager = false } = Astro.props;
+const ratio = { horizontal: 1598.52 / 303.5, primary: 755.42 / 513.02, icon: 687.5 / 303.5, wordmark: 839.36 / 182.4 }[variant];
+const file = (t: 'light' | 'reverse') => `/brand/${variant}${t === 'reverse' ? '-reverse' : ''}.svg`;
+const alt = 'Mt Olive Signature Residences';
+const w = Math.round(ratio * 100);
+const loading = eager ? 'eager' : 'lazy';
+---
+{theme === 'auto' ? (
+  <span class:list={['logo', 'logo--auto', cls]}>
+    <img class="logo__light" src={file('light')} alt={alt} width={w} height="100" loading={loading} decoding="async" />
+    <img class="logo__reverse" src={file('reverse')} alt="" aria-hidden="true" width={w} height="100" loading={loading} decoding="async" />
+  </span>
+) : (
+  <img class:list={['logo', cls]} src={file(theme)} alt={alt} width={w} height="100" loading={loading} decoding="async" />
+)}
+
+<style is:global>
+  /* Sizing is set by the parent (header, footer); defaults keep the artwork at a sane size everywhere else. */
+  .logo { display: block; height: auto; max-width: 100%; }
+  .logo--auto { display: block; }
+  .logo--auto img { display: block; height: auto; max-width: 100%; }
+</style>

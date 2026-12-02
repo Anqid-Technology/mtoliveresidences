@@ -1,9 +1,31 @@
 {
   "_readme": "Site-wide facts. Anything containing [PLACEHOLDER], [X] or confirmed:false must be replaced before launch. Nothing on the site is hardcoded; edit here and redeploy.",
-  "name": "Mt Olive Residences",
+  "name": "Mt Olive Signature Residences",
   "shortName": "Mt Olive",
+  "domain": "https://mtoliveresidences.com",
   "tagline": "Life, framed.",
-  "description": "31 modern residences in Trinidad, Washington, DC. Studios to two-bedroom penthouses, leasing now.",
+  "hero": {
+    "_note": "headline is split into lines where it should break. alternatives are the lines from the concept boards; swap any of them into headline.",
+    "headline": [
+      "Life,",
+      "framed."
+    ],
+    "alternatives": [
+      [
+        "Designed for",
+        "the way you live."
+      ],
+      [
+        "Extraordinary living.",
+        "Distinctly Mt Olive."
+      ],
+      [
+        "Live above",
+        "the ordinary."
+      ]
+    ]
+  },
+  "description": "31 modern residences in Trinidad, Washington, DC. Studios to two-bedroom penthouses at Mt Olive Signature Residences, leasing now.",
   "address": {
     "street": "1001 17th St NE",
     "city": "Washington",
@@ -60,6 +82,6 @@
     "facebook": null
   },
   "pricingDisclaimer": "Pricing and availability change daily and are not guaranteed until a lease is signed.",
-  "equalHousingStatement": "Mt Olive Residences is committed to equal housing opportunity. We do not discriminate on the basis of any trait protected by the federal Fair Housing Act or the DC Human Rights Act, including race, color, religion, national origin, sex, age, marital status, personal appearance, sexual orientation, gender identity or expression, familial status, family responsibilities, disability, matriculation, political affiliation, source of income, place of residence or business, and status as a victim of an intrafamily offense. Housing vouchers are welcome.",
+  "equalHousingStatement": "Mt Olive Signature Residences is committed to equal housing opportunity. We do not discriminate on the basis of any trait protected by the federal Fair Housing Act or the DC Human Rights Act, including race, color, religion, national origin, sex, age, marital status, personal appearance, sexual orientation, gender identity or expression, familial status, family responsibilities, disability, matriculation, political affiliation, source of income, place of residence or business, and status as a victim of an intrafamily offense. Housing vouchers are welcome.",
   "equalHousingNote": "[Attorney to confirm the current protected-trait list with the DC Office of Human Rights.]"
 }

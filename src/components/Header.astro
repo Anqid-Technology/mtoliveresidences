@@ -1,5 +1,5 @@
 ---
-import Wordmark from './Wordmark.astro';
+import Logo from './Logo.astro';
 import TourButton from './TourButton.astro';
 import EhoLogo from './EhoLogo.astro';
 import { nav, site } from '../lib/data';
@@ -13,7 +13,7 @@ const phone = site.leasing.phone;
 <header class:list={['site-header', transparent && 'is-transparent']} data-header>
   <div class="container site-header__inner">
     <a href="/" class="site-header__brand" aria-label={`${site.name} home`}>
-      <Wordmark />
+      <Logo variant="horizontal" theme="auto" eager />
     </a>
 
     <nav class="site-header__nav" aria-label="Primary">
@@ -65,32 +65,43 @@ const phone = site.leasing.phone;
 <style>
   .site-header {
     position: fixed; inset: 0 0 auto 0; z-index: 60; height: var(--header-h);
-    background: var(--color-paper); color: var(--color-ink);
-    --fg: var(--color-ink); --fg-muted: var(--color-steel);
-    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast);
+    background: var(--color-paper); color: var(--color-charcoal);
+    --fg: var(--color-charcoal); --fg-muted: var(--color-steel);
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast);
     border-bottom: 1px solid transparent;
   }
   .site-header.is-solid { border-bottom-color: var(--rule); }
   .site-header.is-transparent:not(.is-solid):not(.is-open) {
-    background: transparent; color: var(--color-paper); --fg: var(--color-paper); --fg-muted: #D8D3CD;
+    background: transparent; color: var(--color-cream); --fg: var(--color-cream); --fg-muted: #D8D3CD;
   }
   .site-header__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+
+  /* Logo: the light version on paper, the reverse version over the hero and in the open menu */
   .site-header__brand { display: inline-flex; align-items: center; }
+  .site-header__brand :global(img.logo__light), .site-header__brand :global(img.logo__reverse) { height: 38px !important; width: auto !important; }
+  @media (min-width: 960px) { .site-header__brand :global(img.logo__light), .site-header__brand :global(img.logo__reverse) { height: 46px !important; } }
+  .site-header__brand :global(img.logo__reverse) { display: none !important; }
+  .site-header.is-transparent:not(.is-solid) .site-header__brand :global(img.logo__light),
+  .site-header.is-open .site-header__brand :global(img.logo__light) { display: none !important; }
+  .site-header.is-transparent:not(.is-solid) .site-header__brand :global(img.logo__reverse),
+  .site-header.is-open .site-header__brand :global(img.logo__reverse) { display: block !important; }
+
   .site-header__nav { display: none; }
   .site-header__nav ul { display: flex; gap: clamp(1rem, 2vw, 2.25rem); list-style: none; margin: 0; padding: 0; }
   .site-header__nav a {
-    display: inline-block; padding: 0.5rem 0; font-weight: 600; font-size: 0.9375rem; letter-spacing: 0.01em;
+    display: inline-block; padding: 0.5rem 0; font-weight: 600; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase;
     border-bottom: 2px solid transparent; transition: border-color var(--dur-fast);
   }
   .site-header__nav a:hover, .site-header__nav a[aria-current="page"] { border-bottom-color: var(--color-orange); }
   .site-header__actions { display: flex; align-items: center; gap: 0.75rem; }
   .site-header__phone { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
   .site-header__tour { display: none; }
-  .site-header__menu { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 0.25rem 0 0.75rem; font-weight: 700; font-stretch: 112%; font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .site-header__menu { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 0.25rem 0 0.75rem; font-weight: 600; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; }
   .site-header__burger { display: inline-grid; gap: 5px; width: 24px; }
   .site-header__burger i { display: block; height: 2px; background: currentColor; transition: transform var(--dur-fast) var(--ease-out); }
   .is-open .site-header__burger i:first-child { transform: translateY(3.5px) rotate(45deg); }
   .is-open .site-header__burger i:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+  .site-header.is-open { background: var(--color-charcoal); color: var(--color-cream); --fg: var(--color-cream); border-bottom-color: transparent; }
   @media (min-width: 960px) {
     .site-header__nav { display: block; }
     .site-header__tour { display: block; }
@@ -101,7 +112,7 @@ const phone = site.leasing.phone;
   .menu { position: fixed; inset: var(--header-h) 0 0 0; z-index: 59; overflow-y: auto; }
   .menu__inner { display: grid; gap: 2.5rem; padding-block: 2rem 3rem; min-height: 100%; align-content: space-between; }
   .menu__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
-  .menu__list a { display: block; padding: 0.35rem 0; font-size: clamp(2rem, 8vw, 3rem); font-weight: 800; font-stretch: 125%; line-height: 1.05; letter-spacing: -0.02em; }
+  .menu__list a { display: block; padding: 0.35rem 0; font-family: var(--font-display); font-size: clamp(1.75rem, 7vw, 2.75rem); font-weight: 600; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; }
   .menu__list a:hover { color: var(--color-orange-glow); }
   .menu__list li { opacity: 0; transform: translateY(16px); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); transition-delay: calc(var(--i) * 40ms); }
   .menu:not([hidden]) .menu__list li { opacity: 1; transform: none; }

@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 // Production URL. Netlify sets URL automatically (custom domain once it is primary); SITE_URL overrides it.
-const site = process.env.SITE_URL || process.env.URL || 'https://mt-olive-residences.netlify.app';
+const site = process.env.SITE_URL || process.env.URL || 'https://mtoliveresidences.com';
 
 export default defineConfig({
   site,

@@ -60,13 +60,13 @@ import { site, isPlaceholder } from '../lib/data';
         const start = new Date(when);
         const end = new Date(start.getTime() + 45 * 60000);
         const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-        const title = encodeURIComponent('Tour: Mt Olive Residences');
+        const title = encodeURIComponent('Tour: Mt Olive Signature Residences');
         const loc = encodeURIComponent('1001 17th St NE, Washington, DC 20002');
         const gcal = document.querySelector<HTMLAnchorElement>('[data-ty-gcal]');
         const ics = document.querySelector<HTMLAnchorElement>('[data-ty-ics]');
         if (gcal) gcal.href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${fmt(start)}/${fmt(end)}&location=${loc}&details=${encodeURIComponent('Requested tour time, pending confirmation from the leasing team.')}`;
         if (ics) {
-          const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mt Olive Residences//Tour//EN', 'BEGIN:VEVENT', `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`, 'SUMMARY:Tour: Mt Olive Residences', 'LOCATION:1001 17th St NE\\, Washington\\, DC 20002', 'DESCRIPTION:Requested tour time\\, pending confirmation.', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+          const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mt Olive Signature Residences//Tour//EN', 'BEGIN:VEVENT', `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`, 'SUMMARY:Tour: Mt Olive Signature Residences', 'LOCATION:1001 17th St NE\\, Washington\\, DC 20002', 'DESCRIPTION:Requested tour time\\, pending confirmation.', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
           ics.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(body)}`;
         }
         const cal = document.querySelector<HTMLElement>('[data-ty-cal]');

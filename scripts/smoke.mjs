@@ -22,7 +22,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'OK  ' : 'FAIL'} $
   await page.keyboard.press('Tab');
   check('skip link receives focus first', await page.evaluate(() => document.activeElement?.classList.contains('skip-link')));
   await page.keyboard.press('Tab');
-  check('focus ring is the orange outline', await page.evaluate(() => getComputedStyle(document.activeElement).outlineColor.replace(/\s/g, '') === 'rgb(242,106,27)'), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 60)));
+  check('focus ring is the orange outline', await page.evaluate(() => getComputedStyle(document.activeElement).outlineColor.replace(/\s/g, '') === 'rgb(221,99,18)'), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 60)));
 
   // Scroll to building index and use it
   await page.locator('#floors').scrollIntoViewIfNeeded();

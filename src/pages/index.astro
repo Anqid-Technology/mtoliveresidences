@@ -9,7 +9,7 @@ import UnitCard from '../components/UnitCard.astro';
 import Arrow from '../components/Arrow.astro';
 import BuildingIndex from '../components/BuildingIndex';
 import { photo } from '../lib/photos';
-import { site, counts, unitTypes, floors, isPlaceholder } from '../lib/data';
+import { site, counts, unitTypes, floors, isPlaceholder, anyRents, MONTHS_LONG } from '../lib/data';
 import { unitsLite } from '../lib/units-lite';
 import places from '../content/places.json';
 import '../styles/building-index.css';
@@ -21,6 +21,8 @@ const dining = photo('interior-dining');
 const lite = unitsLite();
 const featured = places.places.filter((p) => p.featured).slice(0, 6);
 const neighborhood = site.neighborhood.name;
+const now = new Date();
+const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); return { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}` }; });
 const metroWalk = site.metro.walkMinutes;
 const metroIsNumber = typeof metroWalk === 'number';
 
@@ -73,16 +75,43 @@ const jsonLd = [
 
     <div class="container hero__content">
       <p class="eyebrow rise" data-rise style="--i:0">
-        Mt Olive Residences · <span class:list={[!site.neighborhood.confirmed && 'ph']}>{neighborhood}</span> · Washington, DC
+        {site.name} · <span class:list={[!site.neighborhood.confirmed && 'ph']}>{neighborhood}</span> · Washington, DC
       </p>
-      <SplitLines as="h1" class="display hero__title" lines={['Life,', 'framed.']} />
+      <SplitLines as="h1" class="display hero__title" lines={site.hero.headline} />
       <p class="lead hero__sub rise" data-rise style="--i:1">
         {counts.total} modern residences in <span class:list={[!site.neighborhood.confirmed && 'ph']}>{neighborhood}</span>. Studios to two-bedroom penthouses, leasing now.
       </p>
       <div class="hero__actions rise" data-rise style="--i:2">
-        <a href="/residences" class="btn btn--primary" data-event="find_residence"><span>Find your residence</span><Arrow /></a>
+        <a href="/residences" class="btn btn--primary" data-event="find_residence"><span>View the residences</span><Arrow /></a>
         <TourButton variant="secondary" />
       </div>
+      <form class="qf mood-paper rise" data-rise style="--i:3" action="/residences" method="get" aria-label="Find your residence">
+        <div class="qf__field">
+          <label class="eyebrow qf__label" for="qf-by">Move-in</label>
+          <select id="qf-by" name="by" class="select qf__select">
+            <option value="">Any date</option>
+            {months.map((m) => <option value={m.value}>{m.label}</option>)}
+          </select>
+        </div>
+        <div class="qf__field">
+          <label class="eyebrow qf__label" for="qf-beds">Bedrooms</label>
+          <select id="qf-beds" name="beds" class="select qf__select">
+            <option value="">Any</option>
+            <option value="0">Studio</option>
+            <option value="1">1 bedroom</option>
+            <option value="2">2 bedrooms</option>
+          </select>
+        </div>
+        <div class="qf__field">
+          <label class="eyebrow qf__label" for="qf-price">Rent</label>
+          <select id="qf-price" name="maxPrice" class="select qf__select" disabled={!anyRents} aria-describedby={!anyRents ? 'qf-price-note' : undefined}>
+            <option value="">Any price</option>
+            {[2000, 2400, 2800, 3200, 4000, 5000].map((p) => <option value={p}>Up to ${p.toLocaleString('en-US')}</option>)}
+          </select>
+          {!anyRents && <span id="qf-price-note" class="visually-hidden">Pricing is being finalized.</span>}
+        </div>
+        <button type="submit" class="btn btn--primary qf__submit"><span>Find your residence</span><Arrow /></button>
+      </form>
     </div>
     <div class="hero__cue" aria-hidden="true"><span class="scroll-cue"></span></div>
   </section>
@@ -232,10 +261,16 @@ const jsonLd = [
   .hero__scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(22, 20, 20, 0.86) 0%, rgba(22, 20, 20, 0.45) 38%, rgba(22, 20, 20, 0.04) 68%, rgba(22, 20, 20, 0.28) 100%); }
   .hero__frame { position: absolute; inset: var(--header-h) 20px 20px; z-index: 2; pointer-events: none; }
   @media (min-width: 960px) { .hero__frame { inset: var(--header-h) 40px 40px; } }
-  .hero__content { position: relative; z-index: 3; display: grid; gap: 1.25rem; justify-items: start; padding-block: calc(var(--header-h) + 2rem) clamp(88px, 14vh, 150px); }
+  .hero__content { position: relative; z-index: 3; display: grid; gap: 1.25rem; justify-items: start; padding-block: calc(var(--header-h) + 2rem) clamp(72px, 10vh, 110px); }
+  .qf { justify-self: stretch; display: grid; gap: 1rem; padding: 1.25rem 1.5rem 1.5rem; margin-top: 1.5rem; border-top: 6px solid var(--color-orange); width: 100%; }
+  @media (min-width: 960px) { .qf { grid-template-columns: 1fr 1fr 1fr auto; align-items: end; gap: 2rem; padding: 1.25rem 2rem 1.5rem; } .qf__field + .qf__field { border-left: 1px solid var(--rule); padding-left: 2rem; } }
+  .qf__field { display: grid; gap: 0.25rem; min-width: 0; }
+  .qf__label { color: var(--fg-muted); }
+  .qf__select { min-height: 48px; }
+  .qf__submit { align-self: end; }
   @media (min-width: 960px) { .hero__content { padding-inline: calc(var(--gutter) + 40px); gap: 1.5rem; } }
-  .hero__title { color: var(--color-paper); }
-  .hero__sub { max-width: 34ch; color: var(--color-paper); }
+  .hero__title { color: var(--color-cream); }
+  .hero__sub { max-width: 38ch; color: var(--color-cream); }
   .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .hero__cue { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 3; }
   @media (min-width: 960px) { .hero__cue { bottom: 60px; } }
@@ -264,7 +299,7 @@ const jsonLd = [
   .numbers { list-style: none; margin: 0; padding: 2rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--gutter); border-top: 2px solid var(--rule); }
   @media (min-width: 960px) { .numbers { grid-template-columns: repeat(4, 1fr); } }
   .numbers li { display: grid; gap: 0.35rem; }
-  .numbers__value { font-size: clamp(2.5rem, 2rem + 3vw, 4.5rem); line-height: 1; letter-spacing: -0.02em; }
+  .numbers__value { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.5rem, 2rem + 3vw, 4.5rem); line-height: 1; }
   .numbers__label { font-size: 0.9375rem; color: var(--fg-muted); max-width: 16ch; }
 
   /* Type grid */
@@ -292,7 +327,7 @@ const jsonLd = [
   .place { display: grid; gap: 0.35rem; padding: 1.5rem 0; border-bottom: 2px solid var(--rule); }
   @media (min-width: 640px) { .place { padding: 1.75rem 1.5rem 1.75rem 0; } }
   .place__cat { color: var(--accent-text); }
-  .place__name { font-size: 1.25rem; font-weight: 700; font-stretch: 112%; }
+  .place__name { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
   .place__time { font-size: 0.8125rem; color: var(--fg-muted); }
 
   /* Amenities */

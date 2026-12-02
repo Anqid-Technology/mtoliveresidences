@@ -29,8 +29,8 @@ function leadHtml(formName: string, fields: Fields) {
   const rows = FIELD_ORDER.filter((k) => fields[k]).map(
     (k) => `<tr><td style="padding:6px 12px 6px 0;color:#6B6A67">${escape(pretty(k))}</td><td style="padding:6px 0">${escape(fields[k] ?? '')}</td></tr>`,
   );
-  return `<div style="font-family:Arial,sans-serif;color:#161414">
-    <p style="border-left:6px solid #F26A1B;padding-left:12px;font-weight:bold">${LABELS[formName] ?? formName} from the website</p>
+  return `<div style="font-family:Arial,sans-serif;color:#33302B">
+    <p style="border-left:6px solid #DD6312;padding-left:12px;font-weight:bold">${LABELS[formName] ?? formName} from the website</p>
     <table>${rows.join('')}</table>
     <p style="color:#6B6A67;font-size:12px">Reply to this email to answer the renter directly.</p>
   </div>`;
@@ -44,8 +44,8 @@ function confirmationHtml(formName: string, fields: Fields) {
       : formName === 'waitlist'
         ? 'You are on the list. We will email you when a matching residence opens.'
         : 'We received your inquiry and will reply shortly.';
-  return `<div style="font-family:Arial,sans-serif;color:#161414">
-    <p style="border-left:6px solid #F26A1B;padding-left:12px;font-weight:bold">Mt Olive Residences</p>
+  return `<div style="font-family:Arial,sans-serif;color:#33302B">
+    <p style="border-left:6px solid #DD6312;padding-left:12px;font-weight:bold">Mt Olive Signature Residences</p>
     <p>Hi ${escape(first)},</p>
     <p>${body}</p>
     <p style="color:#6B6A67;font-size:12px">1001 17th St NE, Washington, DC 20002 · Equal Housing Opportunity</p>
@@ -80,7 +80,7 @@ export default {
     await send(apiKey, { from, to: [to], reply_to: fields.email, subject, html: leadHtml(formName, fields) });
 
     if (fields.email && Netlify.env.get('LEAD_NOTIFY_FROM')) {
-      await send(apiKey, { from, to: [fields.email], subject: formName === 'tour' ? 'Your tour request at Mt Olive Residences' : 'We got your message', html: confirmationHtml(formName, fields) });
+      await send(apiKey, { from, to: [fields.email], subject: formName === 'tour' ? 'Your tour request at Mt Olive Signature Residences' : 'We got your message', html: confirmationHtml(formName, fields) });
     }
   },
 };
