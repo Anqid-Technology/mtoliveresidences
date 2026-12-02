@@ -5,26 +5,43 @@ import Frame from '../components/Frame.astro';
 import SplitLines from '../components/SplitLines.astro';
 import WindowReveal from '../components/WindowReveal.astro';
 import TourButton from '../components/TourButton.astro';
-import UnitCard from '../components/UnitCard.astro';
+import PlanCard from '../components/PlanCard.astro';
 import Arrow from '../components/Arrow.astro';
+import Icon from '../components/Icon.astro';
 import BuildingIndex from '../components/BuildingIndex';
 import { photo } from '../lib/photos';
-import { site, counts, unitTypes, floors, isPlaceholder, anyRents, MONTHS_LONG } from '../lib/data';
+import { site, counts, unitTypes, floors, floorLabels, floorShort, anyRents, upcomingMonths } from '../lib/data';
 import { unitsLite } from '../lib/units-lite';
+import { distanceMiles, formatMiles } from '../lib/geo';
 import places from '../content/places.json';
 import '../styles/building-index.css';
 
 const hero = photo('exterior-hero');
-const heroAvif = await getImage({ src: hero.src, widths: [480, 768, 1086], format: 'avif' });
-const street = photo('exterior-street');
+const living = photo('interior-living');
+const kitchen = photo('interior-kitchen');
 const dining = photo('interior-dining');
+const bedroom = photo('interior-bedroom');
+const street = photo('exterior-street');
+const heroAvif = await getImage({ src: hero.src, widths: [480, 768, 1086], format: 'avif' });
 const lite = unitsLite();
-const featured = places.places.filter((p) => p.featured).slice(0, 6);
+const months = upcomingMonths();
 const neighborhood = site.neighborhood.name;
-const now = new Date();
-const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); return { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}` }; });
-const metroWalk = site.metro.walkMinutes;
-const metroIsNumber = typeof metroWalk === 'number';
+
+const here = { lat: site.address.lat, lng: site.address.lng };
+const nearest = (category: string) => {
+  const list = places.places.filter((p) => p.category === category);
+  return list.map((p) => ({ ...p, mi: distanceMiles(here, p) })).sort((a, b) => a.mi - b.mi)[0];
+};
+const metro = nearest('transit');
+const grocery = nearest('groceries');
+const park = nearest('parks');
+const food = nearest('food');
+const tiles = [
+  { icon: 'metro', label: 'Metro', name: `${site.metro.station}, ${site.metro.line} Line`, mi: metro?.mi },
+  { icon: 'shops', label: 'Groceries', name: grocery?.name, mi: grocery?.mi },
+  { icon: 'parks', label: 'Parks', name: park?.name, mi: park?.mi },
+  { icon: 'pin', label: 'Food and drink', name: food?.name, mi: food?.mi },
+];
 
 const jsonLd = [
   {
@@ -35,66 +52,62 @@ const jsonLd = [
     image: new URL('/og.jpg', Astro.site).toString(),
     description: site.description,
     numberOfAccommodationUnits: counts.total,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: site.address.street,
-      addressLocality: site.address.city,
-      addressRegion: site.address.region,
-      postalCode: site.address.zip,
-      addressCountry: 'US',
-    },
+    telephone: site.leasing.phone,
+    email: site.leasing.email,
+    address: { '@type': 'PostalAddress', streetAddress: site.address.street, addressLocality: site.address.city, addressRegion: site.address.region, postalCode: site.address.zip, addressCountry: 'US' },
     geo: { '@type': 'GeoCoordinates', latitude: site.address.lat, longitude: site.address.lng },
     containedInPlace: { '@type': 'Place', name: `${neighborhood}, Washington, DC` },
-    ...(site.leasing.phone ? { telephone: site.leasing.phone } : {}),
-    ...(site.amenities.length ? { amenityFeature: site.amenities.map((a: { label: string }) => ({ '@type': 'LocationFeatureSpecification', name: a.label, value: true })) } : {}),
+    amenityFeature: site.amenities.map((a) => ({ '@type': 'LocationFeatureSpecification', name: a.label, value: true })),
   },
 ];
 ---
 
-<Base transparentHeader jsonLd={jsonLd} ogImage="/og.jpg">
-  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={heroAvif.srcSet.attribute} imagesizes="100vw" fetchpriority="high" />
-  <!-- 1. Hero -->
-  <section class="hero mood-brick" data-hero data-chapter="Life, framed">
-    <div class="hero__media">
-      <Picture
-        src={hero.src}
-        alt={hero.alt}
-        widths={[480, 768, 1086]}
-        sizes="100vw"
-        formats={['avif', 'webp']}
-        fallbackFormat="jpg"
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-        pictureAttributes={{ class: 'hero__picture' }}
-        class="hero__img"
-      />
-      <div class="hero__scrim" aria-hidden="true"></div>
-    </div>
-    <Frame draw="load" tight class="hero__frame"><span></span></Frame>
+<Base jsonLd={jsonLd} ogImage="/og.jpg">
+  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={heroAvif.srcSet.attribute} imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high" />
 
-    <div class="container hero__content">
-      <p class="eyebrow rise" data-rise style="--i:0">
-        {site.name} · <span class:list={[!site.neighborhood.confirmed && 'ph']}>{neighborhood}</span> · Washington, DC
-      </p>
-      <SplitLines as="h1" class="display hero__title" lines={site.hero.headline} />
-      <p class="lead hero__sub rise" data-rise style="--i:1">
-        {counts.total} modern residences in <span class:list={[!site.neighborhood.confirmed && 'ph']}>{neighborhood}</span>. Studios to two-bedroom penthouses, leasing now.
-      </p>
-      <div class="hero__actions rise" data-rise style="--i:2">
-        <a href="/residences" class="btn btn--primary" data-event="find_residence"><span>View the residences</span><Arrow /></a>
-        <TourButton variant="secondary" />
+  <!-- 1. Hero -->
+  <section class="hero" data-hero>
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow eyebrow--rule rise" data-rise style="--i:0">{neighborhood} · Northeast Washington, DC</p>
+        <SplitLines as="h1" class="display hero__title" lines={site.hero.headline} />
+        <span class="rule rise" data-rise style="--i:1" aria-hidden="true"></span>
+        <p class="lead hero__sub rise" data-rise style="--i:2">{site.hero.sub}</p>
+        <div class="hero__actions rise" data-rise style="--i:3">
+          <a href="/residences" class="btn btn--primary" data-event="find_residence"><span>View residences</span><Arrow /></a>
+          <TourButton variant="secondary" label="Schedule a tour" />
+        </div>
       </div>
-      <form class="qf mood-paper rise" data-rise style="--i:3" action="/residences" method="get" aria-label="Find your residence">
+
+      <div class="hero__media">
+        <WindowReveal class="hero__reveal">
+          <Picture
+            src={hero.src}
+            alt={hero.alt}
+            widths={[480, 768, 1086]}
+            sizes="(min-width: 960px) 58vw, 100vw"
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            pictureAttributes={{ class: 'hero__picture clip-diagonal' }}
+            class="hero__img"
+          />
+        </WindowReveal>
+        <img src="/brand/icon.svg" alt="" aria-hidden="true" class="hero__mark" width="300" height="132" loading="lazy" decoding="async" />
+      </div>
+
+      <form class="qf panel rise" data-rise style="--i:4" action="/residences" method="get" aria-label="Find your residence">
         <div class="qf__field">
-          <label class="eyebrow qf__label" for="qf-by">Move-in</label>
+          <label class="field__label" for="qf-by"><Icon name="calendar" size={18} class="qf__icon" /> Move-in</label>
           <select id="qf-by" name="by" class="select qf__select">
-            <option value="">Any date</option>
+            <option value="">Select a date</option>
             {months.map((m) => <option value={m.value}>{m.label}</option>)}
           </select>
         </div>
         <div class="qf__field">
-          <label class="eyebrow qf__label" for="qf-beds">Bedrooms</label>
+          <label class="field__label" for="qf-beds"><Icon name="key" size={18} class="qf__icon" /> Bedrooms</label>
           <select id="qf-beds" name="beds" class="select qf__select">
             <option value="">Any</option>
             <option value="0">Studio</option>
@@ -103,97 +116,125 @@ const jsonLd = [
           </select>
         </div>
         <div class="qf__field">
-          <label class="eyebrow qf__label" for="qf-price">Rent</label>
+          <label class="field__label" for="qf-price"><Icon name="sun" size={18} class="qf__icon" /> Rent</label>
           <select id="qf-price" name="maxPrice" class="select qf__select" disabled={!anyRents} aria-describedby={!anyRents ? 'qf-price-note' : undefined}>
-            <option value="">Any price</option>
+            <option value="">Any</option>
             {[2000, 2400, 2800, 3200, 4000, 5000].map((p) => <option value={p}>Up to ${p.toLocaleString('en-US')}</option>)}
           </select>
           {!anyRents && <span id="qf-price-note" class="visually-hidden">Pricing is being finalized.</span>}
         </div>
-        <button type="submit" class="btn btn--primary qf__submit"><span>Find your residence</span><Arrow /></button>
+        <button type="submit" class="btn btn--primary qf__submit"><span>View availability</span><Arrow /></button>
       </form>
     </div>
-    <div class="hero__cue" aria-hidden="true"><span class="scroll-cue"></span></div>
   </section>
 
-  <!-- 2. Statement -->
-  <section class="section mood-panel statement-section cv-auto" data-chapter="The building">
-    <div class="container grid-12 statement-grid">
-      <div class="statement-copy" data-rise>
-        <p class="eyebrow eyebrow--rule rise" style="--i:0">The building</p>
-        <p class="statement rise" style="--i:1">Bold on the outside. Calm on the inside. Built around light, with oversized windows framed in orange and black steel.</p>
-        <a href="/building" class="btn btn--secondary rise" style="--i:2"><span>About the building</span><Arrow /></a>
+  <!-- 2. Available residences -->
+  <section class="section mood-cream cv-auto" data-chapter="Residences">
+    <div class="container">
+      <div class="title-row" data-rise>
+        <h2 class="h2">Available residences</h2>
+        <a href="/residences" class="title-row__link">View all availability <Icon name="arrow" size={14} /></a>
       </div>
-      <div class="statement-media">
-        <Frame variant="bar">
-          <WindowReveal>
-            <Image src={street.src} alt={street.alt} widths={[480, 768, 1200, 1448]} sizes="(min-width: 960px) 50vw, 100vw" loading="lazy" decoding="async" class="statement-img" />
-          </WindowReveal>
-        </Frame>
-        <p class="caption">{street.caption}</p>
+      <div class="plan-grid" data-rise>
+        {unitTypes.map((t, i) => <PlanCard type={t} index={i} />)}
       </div>
+      <p class="small muted plan-grid__note">Plans are simplified from the architect's drawings and not to scale. Square footage is gross area per the drawing schedule. {site.pricingDisclaimer}</p>
     </div>
   </section>
 
-  <!-- 3. By the numbers -->
-  <section class="mood-panel numbers-section cv-auto" aria-label="By the numbers">
-    <div class="container">
-      <ul class="numbers">
-        <li><span class="numbers__value mono" data-count={counts.total} aria-hidden="true">0</span><span class="visually-hidden">{counts.total}</span><span class="numbers__label">residences</span></li>
-        <li><span class="numbers__value mono" data-count={counts.plans} aria-hidden="true">0</span><span class="visually-hidden">{counts.plans}</span><span class="numbers__label">floor plans</span></li>
-        <li><span class="numbers__value mono" data-count={counts.penthouses} aria-hidden="true">0</span><span class="visually-hidden">{counts.penthouses}</span><span class="numbers__label">penthouses</span></li>
-        <li>
-          {metroIsNumber ? (
-            <><span class="numbers__value mono" data-count={metroWalk} aria-hidden="true">0</span><span class="visually-hidden">{metroWalk}</span></>
-          ) : (
-            <span class="numbers__value mono ph">{metroWalk}</span>
-          )}
-          <span class="numbers__label">min to {site.metro.station} on foot</span>
-        </li>
-      </ul>
+  <!-- 3. The residences -->
+  <section class="section cv-auto" data-chapter="The residences">
+    <div class="container grid-12 res-grid">
+      <div class="res-media">
+        <Frame>
+          <WindowReveal>
+            <Image src={living.src} alt={living.alt} widths={[480, 768, 1086]} sizes="(min-width: 960px) 50vw, 100vw" loading="lazy" decoding="async" class="res-img" />
+          </WindowReveal>
+        </Frame>
+        <p class="caption">{living.caption}</p>
+      </div>
+      <div class="res-copy" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">The residences</p>
+        <SplitLines as="h2" class="h2" lines={['Modern comfort,', 'considered design.']} />
+        <span class="rule rise" style="--i:1" aria-hidden="true"></span>
+        <p class="lead rise" style="--i:2">Open plans, oversized black-framed windows and finishes chosen to stay quiet behind the view. Every residence has its own washer and dryer, individually controlled heating and cooling, and real closets.</p>
+        <ul class="feature-list rise" style="--i:3">
+          <li><Icon name="laundry" size={26} /><span>Washer and dryer in every home</span></li>
+          <li><Icon name="hvac" size={26} /><span>Central HVAC, individually controlled</span></li>
+          <li><Icon name="closet" size={26} /><span>Bedroom and entry closets</span></li>
+          <li><Icon name="windows" size={26} /><span>Oversized black-framed windows</span></li>
+        </ul>
+        <a href="/residences" class="arrow-link rise" style="--i:4">Explore residences <Icon name="arrow" size={14} /></a>
+      </div>
     </div>
   </section>
 
   <!-- 4. The building index -->
-  <section class="section cv-auto" data-chapter="Choose your floor" id="floors">
+  <section class="section mood-cream cv-auto" data-chapter="Choose your floor" id="floors">
     <div class="container">
-      <div class="section-head" data-rise>
-        <p class="eyebrow eyebrow--rule rise" style="--i:0">The building index</p>
-        <SplitLines as="h2" class="h2" lines={['Choose your floor.']} />
-        <p class="lead muted measure rise" style="--i:1">Every residence, floor by floor. Tap a floor and its open residences light up.</p>
+      <div class="title-row" data-rise>
+        <h2 class="h2">Choose your floor</h2>
+        <span class="small muted">{counts.total} residences across {counts.floors} levels</span>
       </div>
-      <BuildingIndex client:visible units={lite} floors={floors} penthouseFloor={site.building.penthouseFloor} />
+      <BuildingIndex client:visible units={lite} floors={floors} floorLabels={floorLabels} floorShort={floorShort} penthouseFloor={site.building.penthouseFloor} gardenFloor={site.building.gardenFloor} />
     </div>
   </section>
 
-  <!-- 5. Residences preview -->
-  <section class="section mood-panel cv-auto" data-chapter="Residences">
+  <!-- 5. Amenities -->
+  <section class="section cv-auto" data-chapter="Amenities">
     <div class="container">
-      <div class="section-head section-head--row" data-rise>
-        <div>
-          <p class="eyebrow eyebrow--rule rise" style="--i:0">Residences</p>
-          <SplitLines as="h2" class="h2" lines={['Five ways to live here.']} />
-        </div>
-        <a href="/residences" class="btn btn--secondary rise" style="--i:1"><span>See all residences</span><Arrow /></a>
+      <div class="title-row" data-rise>
+        <h2 class="h2">Amenities</h2>
+        <a href="/building" class="title-row__link">The building <Icon name="arrow" size={14} /></a>
       </div>
-      <div class="type-grid" data-rise>
-        {unitTypes.map((t, i) => <UnitCard type={t} index={i} />)}
-      </div>
-      <p class="small muted disclaimer">{site.pricingDisclaimer}</p>
+      <ul class="amenities" data-rise>
+        {site.amenities.map((a, i) => (
+          <li class="amenity rise" style={`--i:${i}`}>
+            <Icon name={a.icon} />
+            <span class="amenity__label">{a.label}</span>
+            <span class="amenity__detail small muted">{a.detail}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
-  <!-- 6. Penthouse teaser -->
-  <section class="section mood-brick cv-auto" data-chapter="Penthouses">
+  <!-- 6. Neighborhood -->
+  <section class="section mood-cream cv-auto" data-chapter="Neighborhood">
+    <div class="container grid-12 nb-grid">
+      <div class="nb-copy" data-rise>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">The neighborhood</p>
+        <SplitLines as="h2" class="h2" lines={['A connected,', 'walkable location.']} />
+        <span class="rule rise" style="--i:1" aria-hidden="true"></span>
+        <p class="lead rise" style="--i:2">Groceries a block away, the H Street corridor and the streetcar down the hill, Union Market to the west and the river parks to the east.</p>
+        <a href="/neighborhood" class="arrow-link rise" style="--i:3">Explore the neighborhood <Icon name="arrow" size={14} /></a>
+      </div>
+      <ul class="nb-tiles" data-rise>
+        {tiles.map((t, i) => (
+          <li class="nb-tile panel rise" style={`--i:${i}`}>
+            <Icon name={t.icon} />
+            <span class="nb-tile__label">{t.label}</span>
+            <span class="nb-tile__name">{t.name}</span>
+            <span class="nb-tile__dist">{typeof t.mi === 'number' ? formatMiles(t.mi) : ''}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="small muted nb-note">Distances are straight-line from the front door at {site.address.street}.</p>
+    </div>
+  </section>
+
+  <!-- 7. Penthouses -->
+  <section class="section mood-charcoal cv-auto" data-chapter="Penthouses">
     <div class="container grid-12 ph-grid">
       <div class="ph-copy" data-rise>
-        <p class="eyebrow eyebrow--rule rise" style="--i:0">The top floor</p>
-        <SplitLines as="h2" class="h1" lines={['3 penthouses.', 'That is all.']} />
-        <p class="lead rise" style="--i:1">Top-floor residences with <span class="ph">[terraces / higher ceilings / wider views]</span>.</p>
-        <a href="/penthouses" class="btn btn--primary rise" style="--i:2"><span>Explore the penthouses</span><Arrow /></a>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">The penthouses</p>
+        <SplitLines as="h2" class="h1" lines={['Live above', 'the ordinary.']} />
+        <span class="rule rise" style="--i:1" aria-hidden="true"></span>
+        <p class="lead rise" style="--i:2">Three residences on the set-back top floor, each opening to the roof terrace: two one-bedrooms and a single two-bedroom.</p>
+        <div class="rise" style="--i:3"><TourButton label="Request a private tour" unitType="penthouse-one-bedroom" /></div>
       </div>
       <div class="ph-media">
-        <Frame>
+        <Frame class="frame--orange">
           <WindowReveal>
             <Image src={dining.src} alt={dining.alt} widths={[480, 768, 1086]} sizes="(min-width: 960px) 45vw, 100vw" loading="lazy" decoding="async" class="ph-img" />
           </WindowReveal>
@@ -203,139 +244,156 @@ const jsonLd = [
     </div>
   </section>
 
-  <!-- 7. Neighborhood teaser -->
-  <section class="section cv-auto" data-chapter="Neighborhood">
+  <!-- 8. A closer look -->
+  <section class="section cv-auto" data-chapter="A closer look">
     <div class="container">
-      <div class="section-head section-head--row" data-rise>
-        <div>
-          <p class="eyebrow eyebrow--rule rise" style="--i:0">{neighborhood}, NE</p>
-          <SplitLines as="h2" class="h2" lines={['Everything within reach.']} />
-        </div>
-        <a href="/neighborhood" class="btn btn--secondary rise" style="--i:1"><span>Explore the neighborhood</span><Arrow /></a>
+      <div class="title-row" data-rise>
+        <h2 class="h2">A closer look</h2>
+        <a href="/gallery" class="title-row__link">Full gallery <Icon name="arrow" size={14} /></a>
       </div>
-      <ul class="places" data-rise>
-        {featured.map((p, i) => (
-          <li class="place rise" style={`--i:${i}`}>
-            <span class="eyebrow place__cat">{places.categories.find((c) => c.id === p.category)?.label}</span>
-            <span class="place__name">{p.name}</span>
-            <span class="mono place__time">
-              {'walk' in p ? <><span class:list={[isPlaceholder(p.walk) && 'ph']}>{p.walk}</span> min walk</> : <><span class:list={[isPlaceholder(p.drive) && 'ph']}>{p.drive}</span> min drive</>}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <div class="look-grid" data-rise>
+        <div class="look-grid__a rise" style="--i:0">
+          <WindowReveal><Image src={kitchen.src} alt={kitchen.alt} widths={[480, 768, 1086]} sizes="(min-width: 960px) 50vw, 100vw" loading="lazy" decoding="async" class="look-img look-img--wide" /></WindowReveal>
+          <p class="caption">{kitchen.caption}</p>
+        </div>
+        <div class="look-grid__b rise" style="--i:1">
+          <WindowReveal><Image src={bedroom.src} alt={bedroom.alt} widths={[480, 768]} sizes="(min-width: 960px) 25vw, 50vw" loading="lazy" decoding="async" class="look-img" /></WindowReveal>
+          <p class="caption">{bedroom.caption}</p>
+        </div>
+        <div class="look-grid__c rise" style="--i:2">
+          <WindowReveal><Image src={street.src} alt={street.alt} widths={[480, 768]} sizes="(min-width: 960px) 25vw, 50vw" loading="lazy" decoding="async" class="look-img" /></WindowReveal>
+          <p class="caption">{street.caption}</p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- 8. Amenities strip (only real ones) -->
-  {site.amenities.length > 0 && (
-    <section class="section--tight mood-panel" aria-label="Amenities">
-      <div class="container">
-        <ul class="amenities">
-          {site.amenities.map((a: { label: string }) => <li class="amenity">{a.label}</li>)}
-        </ul>
-      </div>
-    </section>
-  )}
-
-  <!-- 9. Final call -->
-  <section class="section mood-panel cv-auto" data-chapter="Book a tour">
-    <div class="container">
-      <Frame class="final-call">
-        <div class="final-call__inner mood-paper" data-rise>
-          <SplitLines as="h2" class="h1" lines={['See it in person.']} />
-          <p class="lead rise" style="--i:1">Tours run <span class:list={[isPlaceholder(site.leasing.tourHours) && 'ph']}>{site.leasing.tourHours}</span>. Pick a time that works for you.</p>
-          <div class="rise" style="--i:2"><TourButton /></div>
+  <!-- 9. Contact strip -->
+  <section class="section--tight mood-cream cv-auto" data-chapter="Contact">
+    <div class="container contact-strip" data-rise>
+      <div class="contact-card panel rise" style="--i:0">
+        <Icon name="phone" />
+        <div>
+          <p class="contact-card__title">Leasing and residents</p>
+          <p class="small muted">Questions, applications and leasing support.</p>
+          <p class="contact-card__lines"><a href={`tel:${site.leasing.phone}`} data-event="phone_click">{site.leasing.phoneDisplay}</a><a href={`mailto:${site.leasing.email}`} data-event="email_click">{site.leasing.email}</a></p>
         </div>
-      </Frame>
+      </div>
+      <a href="/tour" class="contact-card contact-card--cta panel rise" style="--i:1" data-event="tour_cta">
+        <Icon name="calendar" />
+        <div>
+          <p class="contact-card__title">Schedule a tour</p>
+          <p class="small muted">In person or on video, {site.leasing.tourHours}.</p>
+        </div>
+        <Icon name="arrow" size={22} class="contact-card__arrow" />
+      </a>
     </div>
   </section>
 </Base>
 
 <style>
   /* Hero */
-  .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; }
-  .hero__media { position: absolute; inset: -80px 0 0 0; }
-  :global(.hero__picture) { display: block; width: 100%; height: 100%; }
-  :global(.hero__img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
-  .hero__scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(22, 20, 20, 0.86) 0%, rgba(22, 20, 20, 0.45) 38%, rgba(22, 20, 20, 0.04) 68%, rgba(22, 20, 20, 0.28) 100%); }
-  .hero__frame { position: absolute; inset: var(--header-h) 20px 20px; z-index: 2; pointer-events: none; }
-  @media (min-width: 960px) { .hero__frame { inset: var(--header-h) 40px 40px; } }
-  .hero__content { position: relative; z-index: 3; display: grid; gap: 1.25rem; justify-items: start; padding-block: calc(var(--header-h) + 2rem) clamp(72px, 10vh, 110px); }
-  .qf { justify-self: stretch; display: grid; gap: 1rem; padding: 1.25rem 1.5rem 1.5rem; margin-top: 1.5rem; border-top: 6px solid var(--color-orange); width: 100%; }
-  @media (min-width: 960px) { .qf { grid-template-columns: 1fr 1fr 1fr auto; align-items: end; gap: 2rem; padding: 1.25rem 2rem 1.5rem; } .qf__field + .qf__field { border-left: 1px solid var(--rule); padding-left: 2rem; } }
-  .qf__field { display: grid; gap: 0.25rem; min-width: 0; }
-  .qf__label { color: var(--fg-muted); }
-  .qf__select { min-height: 48px; }
-  .qf__submit { align-self: end; }
-  @media (min-width: 960px) { .hero__content { padding-inline: calc(var(--gutter) + 40px); gap: 1.5rem; } }
-  .hero__title { color: var(--color-cream); }
-  .hero__sub { max-width: 38ch; color: var(--color-cream); }
+  .hero { padding-top: calc(var(--header-h) + 2rem); padding-bottom: 3rem; overflow: hidden; }
+  .hero__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 2rem; align-items: center; }
+  .hero__copy { grid-column: 1 / -1; display: grid; justify-items: start; gap: 0.25rem; }
+  .hero__copy .eyebrow { margin-bottom: 1.25rem; }
+  .hero__copy .rule { margin: 1.5rem 0 1rem; }
+  .hero__title { color: var(--color-charcoal); }
+  .hero__sub { margin: 0 0 1.75rem; max-width: 40ch; }
   .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .hero__cue { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 3; }
-  @media (min-width: 960px) { .hero__cue { bottom: 60px; } }
-
-  /* Shared section head */
-  .section-head { display: grid; gap: 1rem; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
-  .section-head .eyebrow { margin: 0; }
-  .section-head .lead { margin: 0; }
-  .section-head--row { align-items: end; }
-  @media (min-width: 960px) { .section-head--row { grid-template-columns: 1fr auto; } }
-
-  /* Statement */
-  .statement-grid { align-items: center; }
-  .statement-copy { grid-column: 1 / -1; display: grid; gap: 1.5rem; justify-items: start; }
-  .statement-copy .eyebrow { margin: 0; }
-  .statement-media { grid-column: 1 / -1; margin-top: 2rem; }
+  .hero__media { grid-column: 1 / -1; position: relative; }
+  :global(.hero__reveal) { aspect-ratio: 4 / 3; }
+  :global(.hero__picture) { display: block; width: 100%; height: 100%; }
+  :global(.hero__img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  .hero__mark { position: absolute; left: -2%; bottom: -8%; width: 38%; opacity: 0.18; pointer-events: none; }
   @media (min-width: 960px) {
-    .statement-copy { grid-column: 1 / span 6; }
-    .statement-media { grid-column: 8 / span 5; margin-top: 0; }
+    .hero { padding-top: calc(var(--header-h) + 3rem); padding-bottom: 4rem; }
+    .hero__copy { grid-column: 1 / span 5; padding-right: 1rem; }
+    .hero__media { grid-column: 6 / -1; }
+    :global(.hero__reveal) { aspect-ratio: 5 / 4; }
+    .hero__mark { left: -14%; bottom: -6%; width: 34%; }
   }
-  :global(.statement-img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-  .caption { margin: 0.75rem 0 0; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); }
+  @media (min-width: 1280px) { :global(.hero__reveal) { aspect-ratio: 4 / 3; } }
 
-  /* Numbers */
-  .numbers-section { padding-bottom: var(--section); }
-  .numbers { list-style: none; margin: 0; padding: 2rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--gutter); border-top: 2px solid var(--rule); }
-  @media (min-width: 960px) { .numbers { grid-template-columns: repeat(4, 1fr); } }
-  .numbers li { display: grid; gap: 0.35rem; }
-  .numbers__value { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.5rem, 2rem + 3vw, 4.5rem); line-height: 1; }
-  .numbers__label { font-size: 0.9375rem; color: var(--fg-muted); max-width: 16ch; }
-
-  /* Type grid */
-  .type-grid { display: grid; gap: calc(var(--gutter) * 1.5) var(--gutter); grid-template-columns: 1fr; }
-  @media (min-width: 640px) { .type-grid { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 960px) { .type-grid { grid-template-columns: repeat(3, 1fr); } }
-  @media (min-width: 1280px) { .type-grid { grid-template-columns: repeat(5, 1fr); } }
-  .disclaimer { margin: 2.5rem 0 0; }
-
-  /* Penthouse teaser */
-  .ph-grid { align-items: center; }
-  .ph-copy { grid-column: 1 / -1; display: grid; gap: 1.5rem; justify-items: start; }
-  .ph-copy .eyebrow { margin: 0; }
-  .ph-media { grid-column: 1 / -1; margin-top: 2rem; }
+  /* Finder bar */
+  .qf { grid-column: 1 / -1; display: grid; gap: 1rem; padding: 1.25rem 1.5rem 1.5rem; position: relative; z-index: 3; }
+  .qf__field { display: grid; gap: 0.25rem; min-width: 0; }
+  .qf__field .field__label { display: inline-flex; align-items: center; gap: 0.5rem; }
+  :global(.qf__icon) { color: var(--color-orange); }
+  .qf__select { min-height: 44px; padding-block: 0.4rem; }
+  .qf__submit { align-self: end; }
   @media (min-width: 960px) {
-    .ph-copy { grid-column: 1 / span 6; }
-    .ph-media { grid-column: 8 / span 5; margin-top: 0; }
+    .qf { grid-template-columns: 1fr 1fr 1fr auto; align-items: end; gap: 0; padding: 1.25rem 0 1.25rem 2rem; margin-top: -4.5rem; margin-right: 6%; box-shadow: 0 24px 60px -30px rgba(51, 48, 43, 0.35); }
+    .qf__field { padding-right: 2rem; }
+    .qf__field + .qf__field { border-left: 1px solid var(--hairline); padding-left: 2rem; }
+    .qf__submit { margin: -1.25rem 0; min-height: calc(100% + 2.5rem); padding-inline: 2rem; }
   }
-  :global(.ph-img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 
-  /* Places */
-  .places { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; grid-template-columns: 1fr; border-top: 2px solid var(--rule); }
-  @media (min-width: 640px) { .places { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 960px) { .places { grid-template-columns: repeat(3, 1fr); } }
-  .place { display: grid; gap: 0.35rem; padding: 1.5rem 0; border-bottom: 2px solid var(--rule); }
-  @media (min-width: 640px) { .place { padding: 1.75rem 1.5rem 1.75rem 0; } }
-  .place__cat { color: var(--accent-text); }
-  .place__name { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
-  .place__time { font-size: 0.8125rem; color: var(--fg-muted); }
+  /* Plan cards */
+  .plan-grid { display: grid; gap: var(--gutter); grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .plan-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) { .plan-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1280px) { .plan-grid { grid-template-columns: repeat(5, 1fr); } }
+  .plan-grid__note { margin: 2rem 0 0; max-width: 80ch; }
+
+  /* The residences */
+  .res-grid { align-items: center; }
+  .res-media { grid-column: 1 / -1; margin: var(--frame-offset); }
+  .res-copy { grid-column: 1 / -1; display: grid; gap: 1rem; justify-items: start; }
+  .res-copy p { margin: 0; }
+  @media (min-width: 960px) { .res-media { grid-column: 1 / span 6; } .res-copy { grid-column: 8 / span 5; } }
+  :global(.res-img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .feature-list { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0; width: 100%; border-top: 1px solid var(--hairline); }
+  .feature-list li { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--hairline); font-weight: 600; font-size: 0.875rem; }
+  .feature-list :global(.icon) { color: var(--color-orange); flex: none; }
 
   /* Amenities */
-  .amenities { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .amenity { padding: 0.75rem 1rem; border: 2px solid var(--rule); font-weight: 600; }
+  .amenities { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--hairline); border-left: 1px solid var(--hairline); }
+  @media (min-width: 960px) { .amenities { grid-template-columns: repeat(4, 1fr); } }
+  .amenity { display: grid; gap: 0.6rem; padding: 1.75rem 1.5rem; border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+  .amenity :global(.icon) { color: var(--color-orange); }
+  .amenity__label { font-weight: 600; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; }
 
-  /* Final call */
-  .final-call { margin: var(--frame-offset); }
-  .final-call__inner { display: grid; gap: 1.5rem; justify-items: start; padding: clamp(2.5rem, 8vw, 6rem) clamp(1.5rem, 6vw, 5rem); }
-  .final-call__inner .lead { margin: 0; }
+  /* Neighborhood */
+  .nb-grid { align-items: start; }
+  .nb-copy { grid-column: 1 / -1; display: grid; gap: 1rem; justify-items: start; }
+  .nb-copy p { margin: 0; }
+  .nb-tiles { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+  @media (min-width: 960px) { .nb-copy { grid-column: 1 / span 5; } .nb-tiles { grid-column: 7 / span 6; } }
+  .nb-tile { display: grid; gap: 0.35rem; padding: 1.5rem; }
+  .nb-tile :global(.icon) { color: var(--color-orange); margin-bottom: 0.5rem; }
+  .nb-tile__label { font-weight: 600; font-size: 0.625rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-muted); }
+  .nb-tile__name { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+  .nb-tile__dist { font-weight: 600; font-size: 0.875rem; color: var(--accent-text); }
+  .nb-note { grid-column: 1 / -1; margin: 0; }
+  @media (min-width: 960px) { .nb-note { grid-column: 7 / span 6; } }
+
+  /* Penthouses */
+  .ph-grid { align-items: center; }
+  .ph-copy { grid-column: 1 / -1; display: grid; gap: 1rem; justify-items: start; }
+  .ph-copy p { margin: 0; }
+  .ph-media { grid-column: 1 / -1; margin: var(--frame-offset); }
+  @media (min-width: 960px) { .ph-copy { grid-column: 1 / span 6; } .ph-media { grid-column: 8 / span 5; } }
+  :global(.ph-img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+
+  /* A closer look */
+  .look-grid { display: grid; gap: var(--gutter); grid-template-columns: 1fr 1fr; }
+  .look-grid__a { grid-column: 1 / -1; }
+  @media (min-width: 960px) { .look-grid { grid-template-columns: 2fr 1fr 1fr; } .look-grid__a { grid-column: 1; } }
+  :global(.look-img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  :global(.look-img--wide) { aspect-ratio: 4 / 3; }
+  @media (min-width: 960px) { :global(.look-img--wide) { aspect-ratio: 8 / 5; } }
+
+  /* Contact strip */
+  .contact-strip { display: grid; gap: 1rem; }
+  @media (min-width: 960px) { .contact-strip { grid-template-columns: 1.4fr 1fr; } }
+  .contact-card { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: center; padding: 1.5rem 1.75rem; color: inherit; }
+  .contact-card :global(.icon) { color: var(--color-orange); }
+  .contact-card p { margin: 0; }
+  .contact-card__title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+  .contact-card__lines { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 0.5rem !important; font-weight: 600; font-size: 0.875rem; }
+  .contact-card--cta { grid-template-columns: auto 1fr auto; transition: border-color var(--dur-fast); }
+  .contact-card--cta:hover { border-color: var(--color-orange); }
+  :global(.contact-card__arrow) { transition: transform var(--dur-fast) var(--ease-out); }
+  .contact-card--cta:hover :global(.contact-card__arrow) { transform: translateX(4px); }
 </style>

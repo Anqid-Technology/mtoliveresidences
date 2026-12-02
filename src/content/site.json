@@ -3,17 +3,18 @@
   "name": "Mt Olive Signature Residences",
   "shortName": "Mt Olive",
   "domain": "https://mtoliveresidences.com",
-  "tagline": "Life, framed.",
+  "tagline": "Signature residences for modern city life.",
   "hero": {
     "_note": "headline is split into lines where it should break. alternatives are the lines from the concept boards; swap any of them into headline.",
     "headline": [
-      "Life,",
-      "framed."
+      "Designed for",
+      "the way",
+      "you live."
     ],
     "alternatives": [
       [
-        "Designed for",
-        "the way you live."
+        "Life,",
+        "framed."
       ],
       [
         "Extraordinary living.",
@@ -23,9 +24,10 @@
         "Live above",
         "the ordinary."
       ]
-    ]
+    ],
+    "sub": "Thirty-one residences in Trinidad, Northeast Washington. Studios to two-bedroom penthouses, every one with its own washer and dryer. Leasing now."
   },
-  "description": "31 modern residences in Trinidad, Washington, DC. Studios to two-bedroom penthouses at Mt Olive Signature Residences, leasing now.",
+  "description": "31 residences in Trinidad, Northeast Washington, DC: studios, one and two bedrooms and three penthouses, every one with an in-unit washer and dryer. Leasing now.",
   "address": {
     "street": "1001 17th St NE",
     "city": "Washington",
@@ -49,17 +51,18 @@
     "note": "Nearest Metrorail station per public sources; walk time not yet measured. DC Streetcar runs on H St NE / Benning Rd NE nearby."
   },
   "leasing": {
-    "contactName": "[PLACEHOLDER leasing contact]",
-    "phone": null,
-    "phoneDisplay": "[PLACEHOLDER phone]",
-    "email": null,
-    "emailDisplay": "[PLACEHOLDER leasing email]",
-    "hours": "[PLACEHOLDER hours]",
-    "tourHours": "[days and hours]",
-    "responsePromise": "[1 business hour]",
+    "contactName": "Leasing team",
+    "phone": "+12025550100",
+    "phoneDisplay": "(202) 555-0100",
+    "phoneNote": "PLACEHOLDER number, replace before launch",
+    "email": "Leasing@mtoliveresidences.com",
+    "emailDisplay": "Leasing@mtoliveresidences.com",
+    "hours": "By appointment, seven days a week",
+    "tourHours": "by appointment, seven days a week",
+    "responsePromise": "one business day",
     "applyUrl": null,
-    "applyNote": "[PLACEHOLDER application portal link]",
-    "applicationFee": "[PLACEHOLDER]",
+    "applyNote": "Application portal link to be added",
+    "applicationFee": "per DC limits",
     "deposit": "up to one month of rent"
   },
   "legal": {
@@ -68,14 +71,79 @@
     "inclusionaryZoning": "[PLACEHOLDER: confirm whether any units are IZ units]",
     "accessibilityResponseDays": 2
   },
-  "amenities": [],
-  "amenitiesNote": "[PLACEHOLDER] Only confirmed amenities are shown. Add items like { \"icon\": \"elevator\", \"label\": \"Elevator to all floors\" } once verified.",
+  "amenities": [
+    {
+      "icon": "elevator",
+      "label": "Elevator to every floor",
+      "detail": "Garden level to penthouse."
+    },
+    {
+      "icon": "laundry",
+      "label": "Washer and dryer in every home",
+      "detail": "Full-size, in a dedicated closet."
+    },
+    {
+      "icon": "bike",
+      "label": "Secure bike room",
+      "detail": "Racks for eight bikes plus a cargo bike space and e-bike charging."
+    },
+    {
+      "icon": "package",
+      "label": "Package room",
+      "detail": "Off the lobby, by the mailboxes."
+    },
+    {
+      "icon": "balcony",
+      "label": "Private balconies",
+      "detail": "On select one- and two-bedroom residences."
+    },
+    {
+      "icon": "terrace",
+      "label": "Roof terrace",
+      "detail": "At the penthouse level, with the city beyond."
+    },
+    {
+      "icon": "solar",
+      "label": "Solar and green roof",
+      "detail": "Rooftop panels and a planted roof section."
+    },
+    {
+      "icon": "accessible",
+      "label": "Accessible residences",
+      "detail": "Five ANSI Type A homes across the building."
+    }
+  ],
+  "amenitiesNote": "Taken from the architect's IFC drawings (bike room with Dero decker for 8 bikes, cargo bike space, e-bike outlet; package room; elevator; solar panels; 90 SF green roof; balconies; roof terrace pavers). Confirm the roof terrace is resident-accessible before launch.",
   "building": {
-    "floors": 5,
+    "floors": 6,
+    "floorLabels": {
+      "0": "Garden level",
+      "1": "Floor 1",
+      "2": "Floor 2",
+      "3": "Floor 3",
+      "4": "Floor 4",
+      "5": "Penthouse"
+    },
+    "floorShort": {
+      "0": "G",
+      "1": "01",
+      "2": "02",
+      "3": "03",
+      "4": "04",
+      "5": "PH"
+    },
     "penthouseFloor": 5,
-    "yearBuilt": "[PLACEHOLDER]",
-    "architect": null,
-    "exterior": "Light gray fiber-cement panels, charcoal brick, orange window surrounds, black window frames, balconies with wood soffits."
+    "gardenFloor": 0,
+    "yearBuilt": "2025",
+    "yearBuiltNote": "IFC drawings dated Sept 2024; confirm the certificate of occupancy year",
+    "architect": "ADG+G",
+    "architectNote": "ADGplusG, LLC, per the drawing title block; confirm credit wording with the architect",
+    "exterior": "Light gray fiber-cement panels, charcoal brick, orange window surrounds, black window frames and balconies with wood soffits.",
+    "sustainability": [
+      "Rooftop solar panels",
+      "Green roof",
+      "Electric bike charging in the bike room"
+    ]
   },
   "social": {
     "instagram": null,
@@ -83,5 +151,13 @@
   },
   "pricingDisclaimer": "Pricing and availability change daily and are not guaranteed until a lease is signed.",
   "equalHousingStatement": "Mt Olive Signature Residences is committed to equal housing opportunity. We do not discriminate on the basis of any trait protected by the federal Fair Housing Act or the DC Human Rights Act, including race, color, religion, national origin, sex, age, marital status, personal appearance, sexual orientation, gender identity or expression, familial status, family responsibilities, disability, matriculation, political affiliation, source of income, place of residence or business, and status as a victim of an intrafamily offense. Housing vouchers are welcome.",
-  "equalHousingNote": "[Attorney to confirm the current protected-trait list with the DC Office of Human Rights.]"
+  "equalHousingNote": "[Attorney to confirm the current protected-trait list with the DC Office of Human Rights.]",
+  "accessibleUnits": [
+    "C03",
+    "101",
+    "203",
+    "303",
+    "401"
+  ],
+  "accessibleNote": "ANSI Type A units per the drawing schedule (ADA column)."
 }

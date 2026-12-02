@@ -1,28 +1,26 @@
 {
-  "_readme": "Five unit types. Square footage ranges and plan files are placeholders until the architect's drawings arrive. Photos are virtually staged and their assignment to a unit type is a working guess; confirm with the leasing team.",
+  "_readme": "Five residence types. Counts, square footage and layouts come from the architect's IFC drawing set (ADG+G, A100-A104). Photos are virtually staged; their assignment to a type is a working choice by the design team. Layout codes (S, A, B, P) are the plan codes shown on the site.",
   "types": [
     {
-      "slug": "efficiency",
-      "name": "Efficiency",
-      "shortName": "EFFICIENCY",
+      "slug": "studio",
+      "name": "Studio",
+      "shortName": "STUDIO",
       "beds": 0,
       "baths": 1,
       "bedsLabel": "Studio",
-      "sqftRange": "[X]",
-      "count": 1,
-      "layouts": 1,
-      "summary": "One open room planned with care: a full kitchen, a defined sleeping zone, and big windows that make it feel larger than its [X] sq ft.",
+      "sqftRange": "344–458",
+      "sqftMin": 344,
+      "sqftMax": 458,
+      "count": 2,
+      "layouts": 2,
+      "summary": "One open room planned with care: a full kitchen, a defined sleeping zone, an in-unit washer and dryer, and big windows that make 344 to 458 square feet feel larger than the number.",
       "seo": "Studio apartment in Trinidad, Washington, DC",
       "hero": "interior-kitchen-stools",
       "gallery": ["interior-kitchen-stools", "interior-bath-tub"],
-      "plan": {
-        "file": null,
-        "rooms": [
-          { "name": "Living and sleeping", "dims": "[X] x [X] ft" },
-          { "name": "Kitchen", "dims": "[X] x [X] ft" },
-          { "name": "Bath", "dims": "[X] x [X] ft" }
-        ]
-      },
+      "plans": [
+        { "id": "S1", "label": "Studio S1", "sqft": 344, "units": ["104"], "rooms": ["Living and sleeping space", "Kitchen", "Bath", "Washer and dryer closet"] },
+        { "id": "S2", "label": "Studio S2", "sqft": 458, "units": ["C03"], "rooms": ["Living and sleeping space", "Kitchen", "Bath (accessible, ANSI Type A)", "Washer and dryer closet"] }
+      ],
       "penthouse": false
     },
     {
@@ -32,22 +30,21 @@
       "beds": 1,
       "baths": 1,
       "bedsLabel": "1 bed",
-      "sqftRange": "[650-780]",
-      "count": 17,
-      "layouts": "[N]",
-      "summary": "A separate bedroom, an open living and kitchen space, and light from [two exposures / oversized windows]. 17 residences, [N] layouts.",
+      "sqftRange": "445–548",
+      "sqftMin": 445,
+      "sqftMax": 548,
+      "count": 16,
+      "layouts": 4,
+      "summary": "A separate bedroom, an open living and kitchen space, a full bath and an in-unit washer and dryer. Sixteen residences in four layouts from 445 to 548 square feet; select homes open to a private balcony.",
       "seo": "1 bedroom apartment in Trinidad, Washington, DC",
       "hero": "interior-living",
       "gallery": ["interior-living", "interior-kitchen-stools", "interior-bedroom", "interior-bath-tub"],
-      "plan": {
-        "file": null,
-        "rooms": [
-          { "name": "Living and dining", "dims": "[X] x [X] ft" },
-          { "name": "Kitchen", "dims": "[X] x [X] ft" },
-          { "name": "Bedroom", "dims": "[X] x [X] ft" },
-          { "name": "Bath", "dims": "[X] x [X] ft" }
-        ]
-      },
+      "plans": [
+        { "id": "A1", "label": "One bedroom A1", "sqft": 445, "units": ["105", "206", "306", "406", "C05"], "rooms": ["Living and dining", "Kitchen", "Bedroom", "Bath", "Closet", "Washer and dryer closet"] },
+        { "id": "A2", "label": "One bedroom A2", "sqft": 470, "units": ["203", "303", "403"], "rooms": ["Living and dining", "Kitchen", "Bedroom", "Bath", "Closet", "Washer and dryer closet"] },
+        { "id": "A3", "label": "One bedroom A3", "sqft": 515, "units": ["204", "304", "404"], "rooms": ["Living and dining", "Kitchen", "Bedroom", "Bath", "Closet", "Washer and dryer closet"] },
+        { "id": "A4", "label": "One bedroom A4", "sqft": 547, "units": ["103", "205", "305", "405", "C04"], "rooms": ["Living and dining", "Kitchen", "Bedroom", "Bath", "Closet", "Washer and dryer closet"] }
+      ],
       "penthouse": false
     },
     {
@@ -55,25 +52,21 @@
       "name": "Two bedroom",
       "shortName": "TWO BEDROOM",
       "beds": 2,
-      "baths": "[1-2]",
+      "baths": 2,
       "bedsLabel": "2 bed",
-      "sqftRange": "[X]",
+      "sqftRange": "827–955",
+      "sqftMin": 827,
+      "sqftMax": 955,
       "count": 10,
-      "layouts": "[N]",
-      "summary": "Two real bedrooms at opposite ends, so the second room works as a bedroom, an office, or both.",
+      "layouts": 2,
+      "summary": "Two real bedrooms and two full baths at opposite ends of an open living space, so the second room works as a bedroom, an office, or both. Ten residences in two layouts from 827 to 955 square feet.",
       "seo": "2 bedroom apartment in Trinidad, Washington, DC",
       "hero": "interior-kitchen",
       "gallery": ["interior-kitchen", "interior-living", "interior-bedroom", "interior-bedroom-compact", "interior-bath-shower"],
-      "plan": {
-        "file": null,
-        "rooms": [
-          { "name": "Living and dining", "dims": "[X] x [X] ft" },
-          { "name": "Kitchen", "dims": "[X] x [X] ft" },
-          { "name": "Bedroom 1", "dims": "[X] x [X] ft" },
-          { "name": "Bedroom 2", "dims": "[X] x [X] ft" },
-          { "name": "Bath", "dims": "[X] x [X] ft" }
-        ]
-      },
+      "plans": [
+        { "id": "B1", "label": "Two bedroom B1", "sqft": 863, "units": ["101", "201", "301", "401", "C01"], "rooms": ["Living and dining", "Kitchen", "Bedroom 1", "Bedroom 2", "Bath 1", "Bath 2", "Closets", "Washer and dryer closet"] },
+        { "id": "B2", "label": "Two bedroom B2", "sqft": 954, "units": ["102", "202", "302", "402", "C02"], "rooms": ["Living and dining", "Kitchen", "Bedroom 1", "Bedroom 2", "Bath 1", "Bath 2", "Closets", "Washer and dryer closet"] }
+      ],
       "penthouse": false
     },
     {
@@ -83,23 +76,19 @@
       "beds": 1,
       "baths": 1,
       "bedsLabel": "1 bed",
-      "sqftRange": "[X]",
+      "sqftRange": "463–548",
+      "sqftMin": 463,
+      "sqftMax": 548,
       "count": 2,
-      "layouts": 1,
-      "summary": "A top-floor one bedroom with [ceiling height / terrace / view] you will not find elsewhere in the building.",
+      "layouts": 2,
+      "summary": "Two one-bedroom penthouses on the set-back top floor, each opening to the roof terrace, with the building's longest views and light from more than one side.",
       "seo": "Penthouse for rent in Washington, DC",
       "hero": "interior-dining",
       "gallery": ["interior-dining", "interior-living", "interior-bedroom", "interior-bath-shower"],
-      "plan": {
-        "file": null,
-        "rooms": [
-          { "name": "Living and dining", "dims": "[X] x [X] ft" },
-          { "name": "Kitchen", "dims": "[X] x [X] ft" },
-          { "name": "Bedroom", "dims": "[X] x [X] ft" },
-          { "name": "Bath", "dims": "[X] x [X] ft" },
-          { "name": "[Terrace]", "dims": "[X] x [X] ft" }
-        ]
-      },
+      "plans": [
+        { "id": "P2", "label": "Penthouse P2", "sqft": 548, "units": ["PH02"], "rooms": ["Living and dining", "Kitchen", "Bedroom", "Bath", "Closet", "Washer and dryer closet", "Terrace"] },
+        { "id": "P3", "label": "Penthouse P3", "sqft": 463, "units": ["PH03"], "rooms": ["Living and dining", "Kitchen", "Bedroom", "Bath", "Closet", "Washer and dryer closet", "Terrace"] }
+      ],
       "penthouse": true
     },
     {
@@ -107,43 +96,36 @@
       "name": "Penthouse, two bedroom",
       "shortName": "PENTHOUSE 2 BED",
       "beds": 2,
-      "baths": "[2]",
+      "baths": 2,
       "bedsLabel": "2 bed",
-      "sqftRange": "[X]",
+      "sqftRange": "747",
+      "sqftMin": 747,
+      "sqftMax": 747,
       "count": 1,
       "layouts": 1,
-      "summary": "The single two-bedroom penthouse: top-floor light on two sides and [ceiling height / terrace / view].",
+      "summary": "The single two-bedroom, two-bath penthouse: 747 square feet on the top floor with the roof terrace at the door.",
       "seo": "2 bedroom penthouse for rent in Washington, DC",
       "hero": "interior-bedroom",
       "gallery": ["interior-bedroom", "interior-dining", "interior-kitchen", "interior-bath-shower"],
-      "plan": {
-        "file": null,
-        "rooms": [
-          { "name": "Living and dining", "dims": "[X] x [X] ft" },
-          { "name": "Kitchen", "dims": "[X] x [X] ft" },
-          { "name": "Bedroom 1", "dims": "[X] x [X] ft" },
-          { "name": "Bedroom 2", "dims": "[X] x [X] ft" },
-          { "name": "Bath 1", "dims": "[X] x [X] ft" },
-          { "name": "Bath 2", "dims": "[X] x [X] ft" },
-          { "name": "[Terrace]", "dims": "[X] x [X] ft" }
-        ]
-      },
+      "plans": [
+        { "id": "P1", "label": "Penthouse P1", "sqft": 747, "units": ["PH01"], "rooms": ["Living and dining", "Kitchen", "Bedroom 1", "Bedroom 2", "Bath 1", "Bath 2", "Closets", "Washer and dryer closet", "Terrace"] }
+      ],
       "penthouse": true
     }
   ],
   "features": {
-    "_note": "Seen in the supplied interior photos. The photos are virtually staged; confirm each finish against the spec before launch.",
-    "confirmed": false,
+    "_note": "Confirmed by the owner (washer and dryer, HVAC, closets) or visible in the drawings. Finish names are from the staged photography; confirm against the finish schedule.",
+    "confirmed": true,
     "items": [
-      { "group": "Flooring", "label": "Wide-plank wood-look flooring throughout" },
-      { "group": "Kitchen", "label": "White shaker cabinetry with matte black pulls" },
-      { "group": "Kitchen", "label": "Quartz-style countertops and island seating" },
-      { "group": "Appliances", "label": "Stainless steel appliance package" },
+      { "group": "Laundry", "label": "Washer and dryer in every residence" },
+      { "group": "Climate", "label": "Central heating and air conditioning, individually controlled" },
+      { "group": "Storage", "label": "Bedroom and entry closets in every residence" },
+      { "group": "Kitchen", "label": "White shaker cabinetry, quartz-style counters and island or peninsula seating" },
+      { "group": "Appliances", "label": "Stainless steel appliance package with dishwasher" },
       { "group": "Bath", "label": "Tiled walk-in showers or tub-showers with matte black fixtures" },
-      { "group": "Light", "label": "Oversized black-framed windows, recessed lighting" },
-      { "group": "Laundry", "label": "[PLACEHOLDER: in-unit washer and dryer?]" },
-      { "group": "Heating and cooling", "label": "[PLACEHOLDER: central HVAC?]" },
-      { "group": "Closets", "label": "[PLACEHOLDER]" }
+      { "group": "Flooring", "label": "Wide-plank wood-look flooring throughout" },
+      { "group": "Light", "label": "Oversized black-framed windows and recessed lighting" },
+      { "group": "Outdoors", "label": "Private balconies on select residences; roof terrace at the penthouse level" }
     ]
   }
 }

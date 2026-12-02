@@ -77,7 +77,8 @@ const email = site.leasing.email;
   .site-footer__address { font-style: normal; line-height: 1.6; }
   .site-footer__heading { margin: 0 0 1rem; color: var(--color-orange-glow); }
   .site-footer__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-  .site-footer__list a { text-decoration: none; }
+  .site-footer__list a { text-decoration: none; color: inherit; }
+  .site-footer__list a[href^="tel:"], .site-footer__list a[href^="mailto:"] { color: var(--color-orange-glow); }
   .site-footer__list a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .site-footer__social { margin-top: 1.5rem; }
   .site-footer__eho { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: start; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--rule); }

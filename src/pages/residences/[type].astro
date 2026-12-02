@@ -6,10 +6,10 @@ import WindowReveal from '../../components/WindowReveal.astro';
 import SplitLines from '../../components/SplitLines.astro';
 import TourButton from '../../components/TourButton.astro';
 import FloorPlan from '../../components/FloorPlan.astro';
-import Tag from '../../components/Tag.astro';
+import Icon from '../../components/Icon.astro';
 import Arrow from '../../components/Arrow.astro';
 import { photo } from '../../lib/photos';
-import { site, unitTypes, unitsOfType, fromRent, formatRent, availability, bathsLabel, sqftLabel, features, isPlaceholder, floorLabel, type UnitType } from '../../lib/data';
+import { site, unitTypes, unitsOfType, fromRent, rentLabel, bathsLabel, features, hasFeature, type UnitType } from '../../lib/data';
 
 export async function getStaticPaths() {
   return unitTypes.map((t) => ({ params: { type: t.slug }, props: { type: t } }));
@@ -19,11 +19,13 @@ interface Props { type: UnitType }
 const { type } = Astro.props;
 const typeUnits = unitsOfType(type.slug);
 const openUnits = typeUnits.filter((u) => u.status !== 'leased');
+const balconies = typeUnits.filter((u) => hasFeature(u, 'balcony') || hasFeature(u, 'terrace')).length;
+const accessible = typeUnits.filter((u) => u.accessible).length;
 const hero = photo(type.hero);
 const rent = fromRent(type.slug);
 const gallery = type.gallery.filter((id) => id !== type.hero).map((id) => ({ id, ...photo(id) }));
-const sqftPh = isPlaceholder(type.sqftRange);
-const summaryParts = type.summary.split(/(\[[^\]]+\])/g);
+const plans = [...type.plans].sort((a, b) => a.sqft - b.sqft);
+const featureIcons: Record<string, string> = { Laundry: 'laundry', Climate: 'hvac', Storage: 'closet', Kitchen: 'shops', Appliances: 'key', Bath: 'sun', Flooring: 'windows', Light: 'windows', Outdoors: 'balcony' };
 
 const jsonLd = [
   {
@@ -33,7 +35,12 @@ const jsonLd = [
     description: type.summary,
     url: new URL(`/residences/${type.slug}`, Astro.site).toString(),
     numberOfBedrooms: type.beds,
-    ...(typeof type.baths === 'number' ? { numberOfBathroomsTotal: type.baths } : {}),
+    numberOfBathroomsTotal: type.baths,
+    floorSize: { '@type': 'QuantitativeValue', minValue: type.sqftMin, maxValue: type.sqftMax, unitCode: 'FTK' },
+    amenityFeature: [
+      { '@type': 'LocationFeatureSpecification', name: 'Washer and dryer in unit', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Central air conditioning', value: true },
+    ],
     address: { '@type': 'PostalAddress', streetAddress: site.address.street, addressLocality: site.address.city, addressRegion: site.address.region, postalCode: site.address.zip, addressCountry: 'US' },
     ...(rent ? { offers: { '@type': 'Offer', price: rent, priceCurrency: 'USD', availability: 'https://schema.org/InStock' } } : {}),
   },
@@ -49,28 +56,28 @@ const jsonLd = [
 ];
 ---
 
-<Base hidePill fullTitle={`${type.seo} | ${site.name}`} description={`${type.name} at ${site.name}, ${site.address.formatted}. ${type.summary.replace(/\[[^\]]+\]/g, '').replace(/\s+/g, ' ').trim()}`} jsonLd={jsonLd}>
+<Base hidePill fullTitle={`${type.seo} | ${site.name}`} description={`${type.name} at ${site.name}, ${site.address.formatted}: ${type.count} residences from ${type.sqftMin} to ${type.sqftMax} square feet, each with a washer and dryer. ${type.summary}`} jsonLd={jsonLd}>
   <!-- Hero -->
   <section class="section--tight type-hero" data-chapter={type.name}>
     <div class="container grid-12 type-hero__grid">
       <div class="type-hero__copy" data-rise>
-        <nav class="eyebrow rise" style="--i:0" aria-label="Breadcrumb"><a href="/residences">Residences</a> / {type.name}</nav>
+        <nav class="eyebrow eyebrow--muted rise" style="--i:0" aria-label="Breadcrumb"><a href="/residences">Residences</a> <span aria-hidden="true">/</span> {type.name}</nav>
         <SplitLines as="h1" class="h1" lines={[type.name]} />
-        <p class="specs type-hero__specs rise" style="--i:1">
-          <span>{type.bedsLabel}</span>
-          <span>{bathsLabel(type.baths)}</span>
-          <span class:list={[sqftPh && 'ph']}>{type.sqftRange} sq ft</span>
-          <span>{type.count} {type.count === 1 ? 'residence' : 'residences'}</span>
-        </p>
-        <p class="type-hero__price mono rise" style="--i:2">From <span class:list={[rent === null && 'ph']}>{formatRent(rent)}</span>/mo</p>
-        <p class="lead rise" style="--i:3">{summaryParts.map((part) => (/^\[/.test(part) ? <span class="ph">{part}</span> : part))}</p>
+        <span class="rule rise" style="--i:1" aria-hidden="true"></span>
+        <p class="lead rise" style="--i:2">{type.summary}</p>
+        <dl class="type-facts rise" style="--i:3">
+          <div><dt>Layout</dt><dd class="serif">{type.bedsLabel} · {bathsLabel(type.baths)}</dd></div>
+          <div><dt>Size</dt><dd class="serif">{type.sqftRange} <small>sq ft</small></dd></div>
+          <div><dt>Residences</dt><dd class="serif">{openUnits.length} <small>of {typeUnits.length} available</small></dd></div>
+          <div><dt>Pricing</dt><dd class="serif type-facts__rent">{rentLabel(rent)}</dd></div>
+        </dl>
         <div class="type-hero__actions rise" style="--i:4">
-          <TourButton unitType={type.slug} label={type.penthouse ? 'Request a private tour' : 'Book a tour'} />
-          <a href="#units" class="btn btn--secondary"><span>{openUnits.length} available</span><Arrow /></a>
+          <TourButton unitType={type.slug} label={type.penthouse ? 'Request a private tour' : 'Schedule a tour'} />
+          <a href="#plans" class="btn btn--secondary"><span>Floor plans</span><Arrow /></a>
         </div>
       </div>
       <div class="type-hero__media">
-        <Frame variant="l">
+        <Frame>
           <WindowReveal>
             <Picture src={hero.src} alt={hero.alt} widths={[480, 768, 1086]} sizes="(min-width: 960px) 45vw, 100vw" formats={['avif', 'webp']} fallbackFormat="jpg" loading="eager" fetchpriority="high" decoding="async" class="type-hero__img" />
           </WindowReveal>
@@ -80,71 +87,42 @@ const jsonLd = [
     </div>
   </section>
 
-  <!-- Floor plan -->
-  <section class="section mood-panel cv-auto" id="plan" data-chapter="Floor plan">
+  <!-- Floor plans -->
+  <section class="section mood-cream cv-auto" id="plans" data-chapter="Floor plans">
     <div class="container">
-      <div class="section-head" data-rise>
-        <p class="eyebrow eyebrow--rule rise" style="--i:0">Floor plan</p>
-        <SplitLines as="h2" class="h2" lines={['Will the couch fit?']} />
-        <p class="lead muted measure rise" style="--i:1">Zoom into the plan, check the dimensions, and download the PDF to measure at home.</p>
+      <div class="title-row" data-rise>
+        <h2 class="h2">Floor plans</h2>
+        <span class="small muted">{plans.length} {plans.length === 1 ? 'layout' : 'layouts'}</span>
       </div>
-      <FloorPlan type={type} />
-    </div>
-  </section>
-
-  <!-- Available units -->
-  <section class="section cv-auto" id="units" data-chapter="Available residences">
-    <div class="container">
-      <div class="section-head" data-rise>
-        <p class="eyebrow eyebrow--rule rise" style="--i:0">Available residences</p>
-        <SplitLines as="h2" class="h2" lines={[`${openUnits.length} of ${typeUnits.length} open.`]} />
-      </div>
-      <div class="units-table-wrap">
-        <table class="units-table" data-units-table>
-          <thead>
-            <tr><th scope="col">Unit</th><th scope="col">Floor</th><th scope="col">Size</th><th scope="col">Exposure</th><th scope="col">Rent</th><th scope="col">Availability</th><th scope="col"><span class="visually-hidden">Tour</span></th></tr>
-          </thead>
-          <tbody>
-            {typeUnits.map((u) => {
-              const a = availability(u);
-              return (
-                <tr data-unit={u.unit} class:list={[u.status === 'leased' && 'is-leased']}>
-                  <td class="mono units-table__num">{u.unit}</td>
-                  <td>{floorLabel(u.floor)}</td>
-                  <td class="mono"><span class:list={[u.sqft === null && sqftPh && 'ph']}>{sqftLabel(u, type)}</span></td>
-                  <td><span class="ph">{u.exposure}</span></td>
-                  <td class="mono"><span class:list={[u.rent === null && 'ph']}>{formatRent(u.rent)}</span>/mo</td>
-                  <td><Tag kind={a.kind} label={a.label} /></td>
-                  <td class="units-table__cta">
-                    {u.status === 'leased' ? (
-                      <a href={`/contact?type=${type.slug}&unit=${u.unit}&waitlist=1`} class="btn btn--ghost btn--sm">Join waitlist</a>
-                    ) : (
-                      <a href={`/tour?type=${type.slug}&unit=${u.unit}`} class="btn btn--primary btn--sm" data-event="tour_cta">Tour this unit</a>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p class="small muted">{site.pricingDisclaimer}</p>
+      {plans.length > 1 && (
+        <div class="plan-tabs" role="tablist" aria-label="Layouts" data-plan-tabs>
+          {plans.map((p, i) => (
+            <button type="button" role="tab" id={`plan-${p.id}-tab`} class="plan-tab" aria-selected={i === 0} aria-controls={`plan-${p.id}`} data-plan-tab={p.id} tabindex={i === 0 ? 0 : -1}>
+              <span class="plan-tab__code serif">{p.id}</span>
+              <span class="plan-tab__meta">{p.sqft.toLocaleString('en-US')} sq ft · {p.units.length} {p.units.length === 1 ? 'home' : 'homes'}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {plans.map((p, i) => <FloorPlan plan={p} type={type} hidden={i !== 0} />)}
     </div>
   </section>
 
   <!-- Features -->
-  <section class="section mood-panel cv-auto" data-chapter="Finishes">
+  <section class="section cv-auto" data-chapter="Finishes">
     <div class="container grid-12">
       <div class="features-head" data-rise>
         <p class="eyebrow eyebrow--rule rise" style="--i:0">Inside</p>
-        <SplitLines as="h2" class="h2" lines={['Finishes and features.']} />
-        {!features.confirmed && <p class="small muted rise" style="--i:1"><span class="ph">[Finishes to be confirmed against the spec before launch.]</span></p>}
+        <SplitLines as="h2" class="h2" lines={['Finishes and', 'features']} />
+        <span class="rule rise" style="--i:1" aria-hidden="true"></span>
+        <p class="muted rise" style="--i:2">{balconies ? `${balconies} of these residences open to a private ${type.penthouse ? 'terrace' : 'balcony'}. ` : ''}{accessible ? `${accessible} ${accessible === 1 ? 'is an' : 'are'} ANSI Type A accessible ${accessible === 1 ? 'home' : 'homes'}. ` : ''}Every residence has its own washer and dryer and individually controlled heating and cooling.</p>
       </div>
       <ul class="features" data-rise>
         {features.items.map((f, i) => (
           <li class="feature rise" style={`--i:${i}`}>
-            <span class="eyebrow feature__group">{f.group}</span>
-            <span class:list={['feature__label', isPlaceholder(f.label) && 'ph']}>{f.label}</span>
+            <Icon name={featureIcons[f.group] ?? 'key'} size={26} />
+            <span class="feature__group">{f.group}</span>
+            <span class="feature__label">{f.label}</span>
           </li>
         ))}
       </ul>
@@ -153,21 +131,18 @@ const jsonLd = [
 
   <!-- Gallery -->
   {gallery.length > 0 && (
-    <section class="section cv-auto" data-chapter="Gallery">
+    <section class="section mood-cream cv-auto" data-chapter="Gallery">
       <div class="container">
-        <div class="section-head section-head--row" data-rise>
-          <div>
-            <p class="eyebrow eyebrow--rule rise" style="--i:0">Gallery</p>
-            <SplitLines as="h2" class="h2" lines={[`Inside the ${type.name.toLowerCase()}.`]} />
-          </div>
-          <a href="/gallery" class="btn btn--secondary rise" style="--i:1"><span>Full gallery</span><Arrow /></a>
+        <div class="title-row" data-rise>
+          <h2 class="h2">Inside the {type.name.toLowerCase()}</h2>
+          <a href="/gallery" class="title-row__link">Full gallery <Icon name="arrow" size={14} /></a>
         </div>
         <ul class="type-gallery" data-rise>
           {gallery.map((g, i) => (
             <li class="rise" style={`--i:${i}`}>
-              <Frame variant={i % 2 ? 'bar' : 'l'}>
+              <WindowReveal>
                 <Image src={g.src} alt={g.alt} widths={[480, 768, 1086]} sizes="(min-width: 960px) 30vw, 90vw" loading="lazy" decoding="async" class="type-gallery__img" />
-              </Frame>
+              </WindowReveal>
               <p class="caption">{g.caption}</p>
             </li>
           ))}
@@ -176,21 +151,51 @@ const jsonLd = [
     </section>
   )}
 
+  <!-- CTA -->
+  <section class="section--tight cv-auto" data-chapter="Book a tour">
+    <div class="container type-cta panel" data-rise>
+      <div>
+        <p class="eyebrow eyebrow--rule rise" style="--i:0">Ready when you are</p>
+        <h2 class="h2 rise" style="--i:1">See the {type.name.toLowerCase()} in person</h2>
+        <p class="muted rise" style="--i:2">Tours {site.leasing.tourHours}. We reply within {site.leasing.responsePromise}.</p>
+      </div>
+      <div class="type-cta__actions rise" style="--i:3">
+        <TourButton unitType={type.slug} />
+        <a href={`/contact?type=${type.slug}`} class="btn btn--secondary"><span>Ask a question</span><Arrow /></a>
+      </div>
+    </div>
+  </section>
+
   <!-- Sticky tour bar (mobile) -->
   <div class="type-sticky mood-ink">
-    <span class="mono">From <span class:list={[rent === null && 'ph']}>{formatRent(rent)}</span>/mo</span>
+    <span class="type-sticky__label">{type.name} · {rentLabel(rent)}</span>
     <a href={`/tour?type=${type.slug}`} class="btn btn--primary btn--sm" data-event="tour_cta">Book a tour</a>
   </div>
 </Base>
 
 <script>
-  // Preselect the unit named in ?unit= and bring it into view.
   document.addEventListener('astro:page-load', () => {
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-plan-tab]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-plan-panel]'));
+    const activate = (id: string, focus = false) => {
+      tabs.forEach((t) => { const on = t.dataset.planTab === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+      panels.forEach((p) => { p.hidden = p.dataset.planPanel !== id; });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => activate(t.dataset.planTab!));
+      t.addEventListener('keydown', (e) => {
+        const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!dir) return;
+        e.preventDefault();
+        activate(tabs[(i + dir + tabs.length) % tabs.length].dataset.planTab!, true);
+      });
+    });
     const unit = new URLSearchParams(location.search).get('unit');
-    const table = document.querySelector('[data-units-table]');
-    if (!unit || !table) return;
-    const row = table.querySelector<HTMLElement>(`tr[data-unit="${CSS.escape(unit)}"]`);
+    if (!unit) return;
+    const row = document.querySelector<HTMLElement>(`.plan__unit[data-unit="${CSS.escape(unit)}"]`);
     if (!row) return;
+    const panel = row.closest<HTMLElement>('[data-plan-panel]');
+    if (panel) activate(panel.dataset.planPanel!);
     row.classList.add('is-selected');
     row.setAttribute('aria-current', 'true');
     row.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -198,50 +203,58 @@ const jsonLd = [
 </script>
 
 <style>
-  .section-head { display: grid; gap: 1rem; margin-bottom: clamp(2.5rem, 6vw, 4rem); }
-  .section-head p { margin: 0; }
-  .section-head--row { align-items: end; }
-  @media (min-width: 960px) { .section-head--row { grid-template-columns: 1fr auto; } }
-  .caption { margin: 0.75rem 0 0; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); }
-
+  .type-hero { padding-top: 2rem; }
   .type-hero__grid { align-items: center; }
-  .type-hero__copy { grid-column: 1 / -1; display: grid; gap: 1.25rem; justify-items: start; }
+  .type-hero__copy { grid-column: 1 / -1; display: grid; gap: 1rem; justify-items: start; }
   .type-hero__copy p, .type-hero__copy nav { margin: 0; }
-  .type-hero__copy nav a { text-decoration: underline; text-underline-offset: 0.2em; color: var(--accent-text); }
-  .type-hero__copy nav a:hover { text-decoration-thickness: 2px; }
-  .type-hero__price { font-size: 1.375rem; }
+  .type-hero__copy nav a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.2em; }
+  .type-hero__copy .rule { margin: 0.25rem 0; }
   .type-hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .type-hero__media { grid-column: 1 / -1; margin-top: 2rem; }
+  .type-hero__media { grid-column: 1 / -1; margin: calc(var(--frame-offset) + 1rem) var(--frame-offset) var(--frame-offset); }
   @media (min-width: 960px) {
     .type-hero__copy { grid-column: 1 / span 6; }
-    .type-hero__media { grid-column: 8 / span 5; margin-top: 0; }
+    .type-hero__media { grid-column: 8 / span 5; margin-top: var(--frame-offset); }
   }
-  :global(.type-hero__img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  :global(.type-hero__img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .type-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 2rem; margin: 0.5rem 0 0; padding: 1.25rem 0; border-top: 1px solid var(--hairline-strong); border-bottom: 1px solid var(--hairline-strong); width: 100%; }
+  @media (min-width: 640px) { .type-facts { grid-template-columns: repeat(4, auto); justify-content: start; } }
+  .type-facts div { display: grid; gap: 0.2rem; }
+  .type-facts dt { font-size: 0.625rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-muted); }
+  .type-facts dd { margin: 0; font-size: 1.375rem; line-height: 1.1; }
+  .type-facts dd small { font-family: var(--font-sans); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-muted); }
+  .type-facts__rent { font-size: 1.125rem !important; }
 
-  .units-table-wrap { overflow-x: auto; margin-bottom: 1.5rem; }
-  .units-table { width: 100%; border-collapse: collapse; min-width: 720px; }
-  .units-table th { text-align: left; font-family: var(--font-mono); font-weight: 500; font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); padding: 0 0.75rem 0.75rem 0; border-bottom: 2px solid var(--fg); }
-  .units-table td { padding: 0.9rem 0.75rem 0.9rem 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
-  .units-table__num { font-size: 1.125rem; }
-  .units-table__cta { text-align: right; }
-  .units-table tr.is-leased td { color: var(--fg-muted); }
-  .units-table tr.is-selected td { background: color-mix(in srgb, var(--color-orange) 14%, transparent); }
-  .units-table tr.is-selected td:first-child { box-shadow: inset 4px 0 0 var(--color-orange); padding-left: 0.75rem; }
+  .plan-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+  .plan-tab { display: grid; gap: 0.1rem; justify-items: start; min-width: 140px; padding: 0.85rem 1.1rem; background: var(--surface); border: 1px solid var(--hairline); text-align: left; transition: border-color var(--dur-fast); }
+  .plan-tab:hover { border-color: var(--hairline-strong); }
+  .plan-tab[aria-selected="true"] { border-color: var(--color-orange); box-shadow: inset 0 3px 0 var(--color-orange); }
+  .plan-tab__code { font-size: 1.375rem; line-height: 1; }
+  .plan-tab__meta { font-size: 0.625rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-muted); }
 
-  .features-head { grid-column: 1 / -1; display: grid; gap: 1rem; align-content: start; margin-bottom: 2rem; }
+  .features-head { grid-column: 1 / -1; display: grid; gap: 1rem; align-content: start; justify-items: start; margin-bottom: 2rem; }
   .features-head p { margin: 0; }
-  .features { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 2px solid var(--rule); }
+  .features { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; gap: 0; grid-template-columns: 1fr; border-top: 1px solid var(--hairline); }
+  @media (min-width: 640px) { .features { grid-template-columns: 1fr 1fr; border-left: 1px solid var(--hairline); border-top: 0; } }
   @media (min-width: 960px) { .features-head { grid-column: 1 / span 4; margin-bottom: 0; } .features { grid-column: 6 / span 7; } }
-  .feature { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
-  .feature__group { color: var(--accent-text); }
-  .feature__label { font-weight: 600; }
+  .feature { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; align-items: center; padding: 1.1rem 0; border-bottom: 1px solid var(--hairline); }
+  @media (min-width: 640px) { .feature { padding: 1.25rem; border-right: 1px solid var(--hairline); } .feature:nth-child(-n+2) { border-top: 1px solid var(--hairline); } }
+  .feature :global(.icon) { color: var(--color-orange); grid-row: 1 / span 2; }
+  .feature__group { font-size: 0.625rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-muted); }
+  .feature__label { font-weight: 600; font-size: 0.875rem; line-height: 1.4; }
 
-  .type-gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--gutter) * 1.5) var(--gutter); }
+  .type-gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gutter); }
   @media (min-width: 640px) { .type-gallery { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 960px) { .type-gallery { grid-template-columns: repeat(3, 1fr); } }
-  .type-gallery li { margin: var(--frame-offset); }
   :global(.type-gallery__img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 
+  .type-cta { display: grid; gap: 1.5rem; padding: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+  @media (min-width: 960px) { .type-cta { grid-template-columns: 1fr auto; } }
+  .type-cta p, .type-cta h2 { margin: 0; }
+  .type-cta h2 { margin-top: 0.75rem; }
+  .type-cta p.muted { margin-top: 0.75rem; }
+  .type-cta__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
   .type-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom)); }
+  .type-sticky__label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
   @media (min-width: 960px) { .type-sticky { display: none; } }
 </style>

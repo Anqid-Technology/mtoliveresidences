@@ -1,13 +1,8 @@
 ---
-/** Reveals its content through the building's 2 x 3 window grid, panes opening in sequence. */
+/** Reveals its content once, uncovering the image from the bottom edge as it scrolls into view. */
 interface Props { class?: string }
 const { class: cls = '', ...rest } = Astro.props;
-const order = [0, 1, 2, 3, 4, 5];
 ---
-<div class:list={['panes', cls]} data-panes {...rest}>
+<div class:list={['reveal', cls]} data-reveal {...rest}>
   <slot />
-  <div class="panes__grid" aria-hidden="true">
-    {order.map((i) => <span class="pane" style={`--i:${i}`} />)}
-  </div>
-  <div class="panes__mullions" aria-hidden="true"></div>
 </div>

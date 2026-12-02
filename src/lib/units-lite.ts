@@ -1,5 +1,5 @@
 import type { UnitLite } from '../components/BuildingIndex';
-import { availability, bathsLabel, formatRent, isPlaceholder, sqftLabel, typeBySlug, units } from './data';
+import { availability, bathsLabel, bedsLabel, floorCode, floorLabel, hasFeature, rentLabel, sqftLabel, typeBySlug, units } from './data';
 
 /** Serializable unit data for the Preact islands. */
 export function unitsLite(): UnitLite[] {
@@ -12,18 +12,23 @@ export function unitsLite(): UnitLite[] {
       typeName: t.name,
       shortName: t.shortName,
       floor: u.floor,
+      floorLabel: floorLabel(u.floor),
+      floorCode: floorCode(u.floor),
       beds: u.beds,
-      bedsLabel: t.bedsLabel,
+      bedsLabel: bedsLabel(u.beds),
       baths: bathsLabel(u.baths),
-      sqft: sqftLabel(u, t),
-      sqftPlaceholder: u.sqft === null && isPlaceholder(t.sqftRange),
+      sqft: u.sqft,
+      sqftLabel: sqftLabel(u.sqft),
       rent: u.rent,
-      rentLabel: formatRent(u.rent),
+      rentLabel: rentLabel(u.rent),
       status: u.status,
       availKind: a.kind,
       availLabel: a.label,
       availableDate: u.availableDate,
-      exposure: u.exposure,
+      planId: u.planId,
+      balcony: hasFeature(u, 'balcony'),
+      terrace: hasFeature(u, 'terrace'),
+      accessible: u.accessible,
       href: `/residences/${u.type}?unit=${u.unit}`,
       tourHref: `/tour?type=${u.type}&unit=${u.unit}`,
       penthouse: t.penthouse,

@@ -1,0 +1,32 @@
+---
+/** Thin line icons drawn to match the logo's line weight. 32px box, 1.4px stroke. */
+interface Props { name: string; class?: string; size?: number }
+const { name, class: cls = '', size = 32 } = Astro.props;
+
+const paths: Record<string, string> = {
+  elevator: '<rect x="6" y="3" width="20" height="26"/><path d="M12 3v26M20 3v26M6 10h20M9 24l2-3 2 3M19 21l2 3 2-3"/>',
+  laundry: '<rect x="6" y="3" width="20" height="26"/><circle cx="16" cy="18" r="6"/><circle cx="16" cy="18" r="2.5"/><path d="M6 9h20M10 6h2M14 6h2"/>',
+  bike: '<circle cx="8" cy="22" r="5"/><circle cx="24" cy="22" r="5"/><path d="M8 22l5-10h7l4 10M13 12h-3M18 9h3l3 13"/>',
+  package: '<path d="M4 11l12-6 12 6v11l-12 6-12-6z"/><path d="M4 11l12 6 12-6M16 17v11M10 8l12 6"/>',
+  balcony: '<path d="M3 16h26M3 16v10M29 16v10M3 26h26M8 16v10M13 16v10M19 16v10M24 16v10M8 16V9h16v7"/>',
+  terrace: '<path d="M4 28h24M6 28V14h20v14M6 20h20M16 14V7M9 7h14M12 7l-3-3M20 7l3-3"/>',
+  solar: '<path d="M4 24h24l-4-12H8z"/><path d="M10 12l-2 12M16 12v12M22 12l2 12M6 18h20M14 28h4M16 24v4M16 3v3M9 6l1.5 2M23 6l-1.5 2"/>',
+  accessible: '<circle cx="18" cy="6" r="2.5"/><path d="M18 10v8h7l3 8M18 14h6M14 15a7 7 0 1 0 9 9"/>',
+  metro: '<rect x="7" y="4" width="18" height="20" rx="3"/><path d="M7 16h18M11 20h2M19 20h2M10 28l2-4M22 28l-2-4M12 4v12M20 4v12"/>',
+  shops: '<path d="M5 11l2-6h18l2 6M5 11h22v3a4 4 0 0 1-8 0 4 4 0 0 1-7 0 4 4 0 0 1-7 0zM7 17v11h18V17M13 28v-7h6v7"/>',
+  parks: '<path d="M16 28v-8M9 20h14l-7-11zM16 4l-5 8h10z"/><path d="M5 28h22"/>',
+  calendar: '<rect x="4" y="6" width="24" height="22"/><path d="M4 12h24M10 3v6M22 3v6M9 18h4M15 18h4M21 18h4M9 23h4M15 23h4"/>',
+  phone: '<path d="M8 4h6l2 6-3 2a12 12 0 0 0 7 7l2-3 6 2v6a2 2 0 0 1-2 2A20 20 0 0 1 6 6a2 2 0 0 1 2-2z"/>',
+  mail: '<rect x="3" y="7" width="26" height="18"/><path d="M3 9l13 9 13-9"/>',
+  arrow: '<path d="M5 16h21M18 8l8 8-8 8"/>',
+  pin: '<path d="M16 29s-9-9-9-16a9 9 0 0 1 18 0c0 7-9 16-9 16z"/><circle cx="16" cy="13" r="3.5"/>',
+  walk: '<circle cx="18" cy="5" r="2.5"/><path d="M11 29l4-9 3 3v6M15 20l-2-7 4-3 3 4h4M9 18l4-5"/>',
+  key: '<circle cx="11" cy="16" r="6"/><path d="M17 16h12M25 16v4M21 16v3"/>',
+  sun: '<circle cx="16" cy="16" r="6"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M25 7l-3 3M10 22l-3 3"/>',
+  closet: '<rect x="5" y="3" width="22" height="26"/><path d="M16 3v26M12 16h1M19 16h1M5 10h22"/>',
+  hvac: '<path d="M4 10h24v12H4z"/><path d="M8 14h16M8 18h10M12 26l-1 3M20 26l1 3M16 26v3"/>',
+  windows: '<rect x="4" y="4" width="24" height="24"/><path d="M16 4v24M4 12h24"/>',
+};
+const d = paths[name] ?? paths.arrow;
+---
+<svg class:list={['icon', cls]} width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false" set:html={d} />

@@ -1,0 +1,47 @@
+---
+/** A residence type card led by its floor plan drawing, as on the concept boards. */
+import Icon from './Icon.astro';
+import { availableCount, bathsLabel, type UnitType } from '../lib/data';
+
+interface Props { type: UnitType; index?: number; class?: string }
+const { type, index = 0, class: cls = '' } = Astro.props;
+const plan = [...type.plans].sort((a, b) => b.sqft - a.sqft)[0];
+const available = availableCount(type.slug);
+const href = `/residences/${type.slug}`;
+---
+
+<article class:list={['plan-card panel rise', cls]} style={`--i:${index}`}>
+  <a href={href} class="plan-card__media" aria-hidden="true" tabindex="-1">
+    <img src={`/plans/${plan.id}-thumb.png`} alt="" width="320" height="320" loading="lazy" decoding="async" />
+  </a>
+  <div class="plan-card__body">
+    <p class="plan-card__code">{type.plans.length > 1 ? 'Plans ' : 'Plan '}{type.plans.map((p) => p.id).join(' · ')}</p>
+    <h3 class="plan-card__title"><a href={href}>{type.name}</a></h3>
+    <p class="specs">
+      <span>{type.bedsLabel}</span>
+      <span>{bathsLabel(type.baths)}</span>
+      <span>{type.sqftRange} sq ft</span>
+    </p>
+    <p class="plan-card__foot">
+      <span class="plan-card__avail">{available} available</span>
+      <Icon name="arrow" size={18} class="plan-card__arrow" />
+    </p>
+  </div>
+</article>
+
+<style>
+  .plan-card { display: grid; grid-template-rows: auto 1fr; transition: border-color var(--dur-fast); }
+  .plan-card:hover, .plan-card:focus-within { border-color: var(--hairline-strong); }
+  .plan-card__media { display: block; aspect-ratio: 1; padding: 14%; background: var(--surface); border-bottom: 1px solid var(--hairline); }
+  .plan-card__media img { width: 100%; height: 100%; object-fit: contain; transition: transform 900ms var(--ease-out); }
+  .plan-card:hover .plan-card__media img { transform: scale(1.03); }
+  .plan-card__body { display: grid; gap: 0.5rem; padding: 1.1rem 1.25rem 1.25rem; align-content: start; }
+  .plan-card__body p { margin: 0; }
+  .plan-card__code { font-size: 0.625rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-text); }
+  .plan-card__title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.2; margin: 0; }
+  .plan-card__title a:hover { text-decoration: underline; text-decoration-color: var(--color-orange); text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+  .plan-card__foot { display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem !important; padding-top: 0.75rem; border-top: 1px solid var(--hairline); }
+  .plan-card__avail { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+  :global(.plan-card__arrow) { color: var(--color-orange); transition: transform var(--dur-fast) var(--ease-out); }
+  .plan-card:hover :global(.plan-card__arrow) { transform: translateX(4px); }
+</style>

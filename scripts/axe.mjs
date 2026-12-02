@@ -5,7 +5,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
 import { serve } from './serve.mjs';
 
-const ROUTES = ['/', '/residences', '/residences/one-bedroom', '/residences/two-bedroom', '/residences/efficiency', '/residences/penthouse-one-bedroom', '/residences/penthouse-two-bedroom', '/penthouses', '/building', '/neighborhood', '/gallery', '/tour', '/contact', '/thank-you?type=tour&slot_1=2027-01-15T10:00', '/fair-housing', '/accessibility', '/privacy', '/404'];
+const ROUTES = ['/', '/residences', '/residences/one-bedroom', '/residences/two-bedroom', '/residences/studio', '/residences/penthouse-one-bedroom', '/residences/penthouse-two-bedroom', '/penthouses', '/building', '/neighborhood', '/gallery', '/tour', '/contact', '/thank-you?type=tour&slot_1=2027-01-15T10:00', '/fair-housing', '/accessibility', '/privacy', '/404'];
 const shots = process.argv.includes('--shots');
 
 const { server, url } = await serve('dist', 4399);

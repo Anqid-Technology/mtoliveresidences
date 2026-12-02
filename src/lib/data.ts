@@ -9,9 +9,8 @@ export interface Unit {
   type: string;
   floor: number;
   beds: number;
-  baths: number | string;
-  sqft: number | null;
-  exposure: string;
+  baths: number;
+  sqft: number;
   rent: number | null;
   status: UnitStatus;
   availableDate: string | null;
@@ -20,29 +19,30 @@ export interface Unit {
   accessible: boolean;
 }
 
-export interface PlanRoom { name: string; dims: string }
+export interface Plan { id: string; label: string; sqft: number; units: string[]; rooms: string[] }
 
 export interface UnitType {
   slug: string;
   name: string;
   shortName: string;
   beds: number;
-  baths: number | string;
+  baths: number;
   bedsLabel: string;
   sqftRange: string;
+  sqftMin: number;
+  sqftMax: number;
   count: number;
-  layouts: number | string;
+  layouts: number;
   summary: string;
   seo: string;
   hero: string;
   gallery: string[];
-  plan: { file: string | null; rooms: PlanRoom[] };
+  plans: Plan[];
   penthouse: boolean;
 }
 
 export const site = siteJson;
 export const units = unitsJson.units as Unit[];
-export const unitsPlaceholder = Boolean((unitsJson as { _placeholder?: boolean })._placeholder);
 export const unitTypes = typesJson.types as UnitType[];
 export const features = typesJson.features;
 
@@ -51,22 +51,30 @@ export const unitsOfType = (slug: string) => units.filter((u) => u.type === slug
 export const unitsOnFloor = (floor: number) => units.filter((u) => u.floor === floor);
 export const penthouseTypes = unitTypes.filter((t) => t.penthouse);
 export const standardTypes = unitTypes.filter((t) => !t.penthouse);
+export const allPlans = unitTypes.flatMap((t) => t.plans.map((p) => ({ ...p, type: t })));
+export const planById = (id: string) => allPlans.find((p) => p.id === id);
 
+/** Floors top-down: penthouse first, garden level last. */
 export const floors = Array.from(new Set(units.map((u) => u.floor))).sort((a, b) => b - a);
+export const floorLabels = site.building.floorLabels as Record<string, string>;
+export const floorShort = site.building.floorShort as Record<string, string>;
+export const floorLabel = (n: number) => floorLabels[String(n)] ?? `Floor ${n}`;
+export const floorCode = (n: number) => floorShort[String(n)] ?? String(n).padStart(2, '0');
 
 /** Is this value still a bracketed placeholder or missing? */
 export const isPlaceholder = (v: unknown): boolean =>
   v === null || v === undefined || (typeof v === 'string' && /\[[^\]]*\]/.test(v));
 
-export const formatRent = (rent: number | null | undefined) =>
-  typeof rent === 'number' ? `$${rent.toLocaleString('en-US')}` : '$[X]';
+export const formatMoney = (n: number) => `$${n.toLocaleString('en-US')}`;
+/** "From $2,150/mo" when a rent exists, otherwise a calm "Pricing coming soon". */
+export const rentLabel = (rent: number | null | undefined, prefix = 'From ') =>
+  typeof rent === 'number' ? `${prefix}${formatMoney(rent)}/mo` : 'Pricing coming soon';
 
 /** Lowest known rent for a type, or null when no unit has a rent yet. */
 export function fromRent(slug: string): number | null {
   const rents = unitsOfType(slug).map((u) => u.rent).filter((r): r is number => typeof r === 'number');
   return rents.length ? Math.min(...rents) : null;
 }
-
 export const anyRents = units.some((u) => typeof u.rent === 'number');
 
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -77,6 +85,14 @@ export function monthLabel(iso: string | null): string | null {
   const [y, m] = iso.split('-').map(Number);
   if (!y || !m) return null;
   return `${MONTHS[m - 1]} ${y}`;
+}
+
+export function upcomingMonths(count = 12) {
+  const now = new Date();
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    return { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}` };
+  });
 }
 
 export type AvailabilityKind = 'available' | 'soon' | 'leased';
@@ -92,18 +108,20 @@ export function availability(u: Pick<Unit, 'status' | 'availableDate'>): { kind:
 export const availableCount = (slug?: string) =>
   units.filter((u) => (slug ? u.type === slug : true) && u.status !== 'leased').length;
 
-export const sqftLabel = (u: Unit, t?: UnitType) =>
-  u.sqft ? `${u.sqft.toLocaleString('en-US')} sq ft` : `${t?.sqftRange ?? '[X]'} sq ft`;
-
-export const bathsLabel = (b: number | string) => (typeof b === 'number' ? `${b} bath` : `${b} bath`);
-
-export const floorLabel = (n: number) => (n === site.building.penthouseFloor ? 'Penthouse floor' : `Floor ${n}`);
+export const sqftLabel = (n: number) => `${n.toLocaleString('en-US')} sq ft`;
+export const bedsLabel = (beds: number) => (beds === 0 ? 'Studio' : `${beds} bed`);
+export const bathsLabel = (b: number) => `${b} bath`;
+export const hasFeature = (u: Unit, f: string) => u.features.includes(f);
 
 export const counts = {
   total: units.length,
-  plans: unitTypes.length,
+  types: unitTypes.length,
+  layouts: allPlans.length,
   penthouses: units.filter((u) => u.floor === site.building.penthouseFloor).length,
   available: availableCount(),
+  accessible: units.filter((u) => u.accessible).length,
+  balconies: units.filter((u) => hasFeature(u, 'balcony')).length,
+  floors: floors.length,
 };
 
 export const nav = [
@@ -122,5 +140,5 @@ export const legalNav = [
 
 export const pageTitle = (page?: string) =>
   page
-    ? `${page} | ${site.name} | ${site.neighborhood.name} Apartments, Washington, DC`
+    ? `${page} | ${site.name} | ${site.neighborhood.name}, Washington, DC`
     : `${site.name}: New Apartments for Rent in ${site.neighborhood.name}, Washington, DC`;
