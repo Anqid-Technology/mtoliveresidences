@@ -12,3 +12,7 @@ reports/
 
 # Internal notes stay local
 /docs/
+
+# Architect drawings are private: only the stripped SVG plans in public/plans are published
+*.pdf
+*.dwg

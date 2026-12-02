@@ -298,7 +298,7 @@ const jsonLd = [
   .hero__copy { grid-column: 1 / -1; display: grid; justify-items: start; gap: 0.25rem; }
   .hero__copy .eyebrow { margin-bottom: 1.25rem; }
   .hero__copy .rule { margin: 1.5rem 0 1rem; }
-  .hero__title { color: var(--color-charcoal); }
+  .hero__title { color: var(--color-charcoal); font-size: clamp(2.5rem, 1.3rem + 4.1vw, 4.75rem); letter-spacing: 0.015em; }
   .hero__sub { margin: 0 0 1.75rem; max-width: 40ch; }
   .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .hero__media { grid-column: 1 / -1; position: relative; }
@@ -308,8 +308,8 @@ const jsonLd = [
   .hero__mark { position: absolute; left: -2%; bottom: -8%; width: 38%; opacity: 0.18; pointer-events: none; }
   @media (min-width: 960px) {
     .hero { padding-top: calc(var(--header-h) + 3rem); padding-bottom: 4rem; }
-    .hero__copy { grid-column: 1 / span 5; padding-right: 1rem; }
-    .hero__media { grid-column: 6 / -1; }
+    .hero__copy { grid-column: 1 / span 6; padding-right: 2rem; }
+    .hero__media { grid-column: 7 / -1; }
     :global(.hero__reveal) { aspect-ratio: 5 / 4; }
     .hero__mark { left: -14%; bottom: -6%; width: 34%; }
   }

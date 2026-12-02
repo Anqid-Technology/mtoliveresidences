@@ -18,9 +18,16 @@ and building index, CSS-first motion, Netlify Forms + one Netlify Function (`net
 - Addresses always carry the quadrant: `1001 17th St NE, Washington, DC 20002`.
 - Renderings and virtually staged photos carry a visible caption.
 
+## Floor plans (private source, public output)
+The architect's PDFs (ADG+G, A100-A104) live OUTSIDE the repo in C:/Users/milli/Downloads/a102typicalfloorplan and must never be
+committed or published. `sh scripts/plans-build.sh` extracts bare-bones plans (walls, fixtures, door swings, room names; no
+dimensions, tags or title block) into `public/plans/{S1,S2,A1-A4,B1,B2,P1-P3}.svg` plus `-thumb.png` rasters for cards.
+Unit-to-layout boxes are in that script; `scripts/plans-extract.py` does the filtering. Cards use the PNG thumbs, the
+zoomable viewer uses the SVG.
+
 ## Data
-- `src/content/units.json` — 31 units (17 one-bed, 10 two-bed, 2 one-bed penthouse, 1 two-bed penthouse, 1 efficiency). Source of truth.
-- `src/content/unit-types.json` — 5 types, copy, features, photo assignment.
+- `src/content/units.json` — 31 units from the drawing schedule: 2 studios, 16 one-bed, 10 two-bed, 2 one-bed penthouses, 1 two-bed penthouse; floors 0 (garden) to 5 (penthouse); planId = layout code. Source of truth.
+- `src/content/unit-types.json` — 5 types with their layouts (plans), copy, features, photo assignment.
 - `src/content/site.json` — address, contact, hours, legal statements, amenities.
 - `src/content/places.json` — neighborhood places.
 
